@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>/* phones: the toolbar showing/hiding while scrolling fires resize with only the height changed; swallow those so
+   sections are not re-measured mid-scroll (the visible jumps). Width changes and big height changes (rotation, keyboard) pass. */
+(function(){ if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches) return; var w=innerWidth,h=innerHeight;
+ addEventListener('resize',function(e){ var nw=innerWidth,nh=innerHeight; if(nw===w&&Math.abs(nh-h)<160){ e.stopImmediatePropagation(); return; } w=nw; h=nh; },true); })();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F0EADC">
+
+
+
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>
+/* Fraunces — Undercase Type, SIL OFL 1.1  (display, one weight + its italic) */
+@font-face{font-family:ug-display;font-weight:700;font-style:normal;font-display:block;
+  src:url(pmedia/381acc443992.woff2) format("woff2")}
+@font-face{font-family:ug-display;font-weight:700;font-style:italic;font-display:block;
+  src:url(pmedia/47283f61fa5b.woff2) format("woff2")}
+/* Sporting Grotesque — Lucas Le Bihan / Velvetyne, SIL OFL 1.1  (everything else) */
+@font-face{font-family:ug-text;font-weight:400;font-style:normal;font-display:block;
+  src:url(pmedia/58769ff0b56b.woff2) format("woff2")}
+/* Kalam — Indian Type Foundry, SIL OFL 1.1  (вся наборная часть — рука натуралиста) */
+@font-face{font-family:ug-hand;font-weight:400;font-style:normal;font-display:block;
+  src:url(pmedia/e672eb0163ae.woff2) format("woff2")}
+@font-face{font-family:ug-hand;font-weight:700;font-style:normal;font-display:block;
+  src:url(pmedia/6166d42297dd.woff2) format("woff2")}
+/* ═════════ INK & PAPER ═════════ */
+:root{--pmul:url(pmedia/8475c72cd29b.webp);--pscr:url(pmedia/9cb595da4d75.webp)}
+:root{
+  --ff-t:ug-display,'Hoefler Text',Georgia,serif;
+  --ff-x:ug-hand,'Segoe Script','Bradley Hand',cursive;
+  --ff-m:var(--ff-x);
+  --ff-h:var(--ff-x);
+  --ff-p:ug-text,'Helvetica Neue',Arial,sans-serif;
+  --wd-x:normal; --wd-n:normal; --wd-c:normal;
+  --pg:#F0EADC; --ik:#26332B;
+  --paper:#F0EADC; --paper2:#E6DCC7;
+  --edge:color-mix(in srgb, var(--ik) 26%, transparent);
+  --edge2:color-mix(in srgb, var(--ik) 12%, transparent);
+  --soft:color-mix(in srgb, var(--ik) 88%, transparent);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#26332B;color:var(--ik);font-family:var(--ff-x);
+  font-size:17px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ik);color:var(--pg)}
+
+/* ═════════ БУМАГА И РУКА ═════════ */
+:root{
+  --hl0:url(pmedia/12750558e0c8.svg); --hl1:url(pmedia/12750558e0c8.svg); --hl2:url(pmedia/12750558e0c8.svg); --hl3:url(pmedia/12750558e0c8.svg);
+  --hlt:url(pmedia/5158ae55d4e4.svg); --vl0:url(pmedia/c717a3aae336.svg); --vl1:url(pmedia/c717a3aae336.svg);
+  --hbox:url(pmedia/2ea99ddef880.svg); --hbox2:url(pmedia/2ea99ddef880.svg); --hcorner:url(pmedia/2c1412aaf116.svg);
+  --hboxf:url(pmedia/810b0cb21a3d.svg); --hdash:url(pmedia/b45701e5048c.svg); --pink:url(pmedia/27e6495b4343.webp); --pgrain:url(pmedia/66cddc2f1bf7.webp); --pdens:url(pmedia/c0069fcc9e19.webp);
+}
+.sheet-tex{display:none}
+
+/* линия, проведённая рукой — вместо каждой границы в 1px */
+
+/* обводка и плашка, проведённые рукой */
+
+/* ═════════ PRINT GRAIN ═════════ */
+
+/* ═════════ TYPE ═════════ */
+.tt{font-family:var(--ff-t);font-weight:700;line-height:1.0}
+
+.mono-sm{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase}
+.wrap{width:min(1230px,calc(100% - 160px));margin-inline:auto}
+/* поле от края экрана до полосы набора — по нему ролик уводится за кадр */
+:root{--gut:max(calc((100vw - 1230px)/2),80px)}
+@media(max-width:1180px){.wrap{width:calc(100% - 104px)}:root{--gut:52px}}
+@media(max-width:760px){.wrap{width:calc(100% - 44px)}:root{--gut:22px}}
+
+/* ═════════ PLATE (a section = a page of the atlas) ═════════ */
+.plate{position:relative;background:var(--pg);color:var(--ik);isolation:isolate;
+  --edge:color-mix(in srgb, var(--ik) 26%, transparent);
+  --edge2:color-mix(in srgb, var(--ik) 12%, transparent);
+  --soft:color-mix(in srgb, var(--ik) 88%, transparent)}
+/* лист: настоящая фактура вместо цифрового шума */
+.plate{background-image:var(--pscr),var(--pmul);background-size:1100px 1100px,256px 256px;
+  background-blend-mode:screen,multiply}
+.plate::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--edge);z-index:4}
+/* лёгкий растёк по краю литеры — некрытая бумага тянет краску */
+h1,h2,h3,.deck,.nd b,.nd span,.spec-c p,.mono-sm,.runhead span,.fl h3,.fl .nt,.btnp,.nv-c,.lnk,.tbl td,.mtab td,.mtab th,.day,.core-n,.core-l{
+  text-shadow:0 0 .38px currentColor}
+
+.runhead{display:flex;justify-content:flex-start;align-items:baseline;gap:24px;flex-wrap:wrap;
+  padding:16px 0 14px;position:relative;z-index:4;
+  margin-bottom:clamp(40px,6.5vh,84px)}
+.runhead::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:16px;
+  background-color:currentColor;opacity:.40;
+  -webkit-mask-image:var(--hl0);mask-image:var(--hl0);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.runhead span{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--soft);opacity:.9}
+
+/* corner registration marks */
+
+/* engraving used as a stencil so it takes the page ink */
+.eng{background-color:currentColor;
+  -webkit-mask-image:var(--eng);mask-image:var(--eng);
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-size:contain;mask-size:contain;
+  -webkit-mask-position:center;mask-position:center}
+
+/* ── КРАСКА В ТИСНЕНИИ ────────────────────────────────────────────────
+   литера заливается краской листа и тут же пробивается зерном бумаги:
+   в вершинах волокна краска не легла, сквозь литеру виден лист */
+.h-plate,.h-plate em,.hero-h,.hero-h em,.day,.spec-c h3,.fl h3,.lede .deck{text-shadow:none}
+/* маска висит на строчной обёртке: её бокс считается по метрикам шрифта,
+   поэтому выносные не срезаются, как это делает блочный бокс */
+.inkspan{
+  -webkit-mask-image:var(--pgrain),var(--pdens);mask-image:var(--pgrain),var(--pdens);
+  -webkit-mask-size:256px 256px,900px 900px;mask-size:256px 256px,900px 900px;
+  -webkit-mask-repeat:repeat,repeat;mask-repeat:repeat,repeat;
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+
+/* ═════════ HEADINGS ═════════ */
+h1,h2,h3{font-family:var(--ff-t);font-weight:700;text-transform:none;
+  letter-spacing:-.018em;line-height:1.08}
+.h-plate{font-size:clamp(30px,3.6vw,54px)}
+.h-plate em{display:block;font-style:italic;font-weight:700;font-size:1.18em;line-height:1.04;
+  margin-top:.04em;letter-spacing:-.024em}
+.deck{font-family:var(--ff-x);font-weight:400;font-size:clamp(15.5px,1.25vw,17.5px);line-height:1.62;
+  color:color-mix(in srgb,var(--ik) 90%,transparent);max-width:52ch}
+
+/* ═════════ LINKS / ACTIONS ═════════ */
+.lnk{font-family:var(--ff-m);font-weight:400;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:9px;padding-bottom:4px;position:relative}
+.lnk::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:16px;background-color:currentColor;
+  opacity:.8;-webkit-mask-image:var(--hdash);mask-image:var(--hdash);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  transform-origin:left;transform:scaleX(1);transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+.lnk:hover::after{transform:scaleX(0);transform-origin:right}
+.lnk b{font-weight:400;transition:transform .4s}
+.lnk:hover b{transform:translateX(4px)}
+.btnp{font-family:var(--ff-m);font-weight:400;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  display:inline-block;padding:14px 24px;color:var(--pg);position:relative;isolation:isolate;
+  text-indent:.065em;text-align:center;transition:color .3s}
+.btnp::before{content:"";position:absolute;inset:-3px;z-index:-1;background-color:var(--ik);
+  -webkit-mask-image:var(--hboxf);mask-image:var(--hboxf);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.btnp:hover{color:var(--ik)}
+.btnp:hover::before{background-color:color-mix(in srgb,var(--ik) 16%,transparent)}
+
+/* ═════════ REVEAL ═════════ */
+.rv{opacity:0;transform:translateY(14px);transition:opacity 1.1s cubic-bezier(.2,.9,.2,1),transform 1.1s cubic-bezier(.2,.9,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv[data-d="1"]{transition-delay:.12s}.rv[data-d="2"]{transition-delay:.24s}
+.rv[data-d="3"]{transition-delay:.36s}.rv[data-d="4"]{transition-delay:.48s}
+.wl{display:block;overflow:hidden;padding:.02em 0 .26em;margin-bottom:-.24em}
+.wl i{display:inline-block;font-style:normal;transform:translateY(112%);
+  transition:transform 1.15s cubic-bezier(.16,1,.3,1)}
+.wl.it i{font-style:italic}
+.in .wl i{transform:none}
+.wl:nth-child(2) i{transition-delay:.11s}
+.wl:nth-child(3) i{transition-delay:.22s}
+[data-par]{transform:translate3d(0,var(--py,0px),0)}
+
+/* ═════════ LOADER ═════════ */
+#load{position:fixed;inset:0;z-index:1000;background:#F0EADC;color:#26332B;
+  display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#load.gone{opacity:0;visibility:hidden}
+.ld{width:min(340px,78vw);text-align:center}
+
+/* ═════════ NAV ═════════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:800;padding:16px 0;color:#26332B;isolation:isolate;
+  transition:background .5s,color .5s,padding .4s}
+nav.stuck{padding:10px 0}
+/* шапка — тоже лист: приклеена сверху, снизу оторвана */
+nav::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 34px);
+  z-index:-1;pointer-events:none;background:#F0EADC;
+  opacity:0;transition:opacity .4s;
+  -webkit-mask-image:url(pmedia/9748ba076218.webp);mask-image:url(pmedia/9748ba076218.webp);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-position:left top;mask-position:left top;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  filter:drop-shadow(0 4px 8px rgba(20,14,5,.16))}
+nav.stuck::before{opacity:1}
+.nv{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.nv-l{font-family:var(--ff-t);font-weight:700;font-size:19px;letter-spacing:.01em}
+.nv-m{display:flex;gap:34px}
+.nv-a{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  opacity:.62;position:relative;padding-bottom:3px;transition:opacity .3s}
+.nv-a:hover,.nv-a.on{opacity:1}
+.nv-a::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:16px;background-color:currentColor;
+  opacity:.85;-webkit-mask-image:var(--hdash);mask-image:var(--hdash);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  transition:right .45s cubic-bezier(.2,.9,.2,1)}
+.nv-a:hover::after,.nv-a.on::after{right:0}
+.nv-c{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  padding:12px 17px 8px;position:relative;transition:color .3s;
+  display:inline-flex;align-items:center;justify-content:center}
+/* трекинг вешает пустой интервал после последней буквы: сдвигаем строку
+   вправо ровно на его половину, иначе надпись стоит левее середины рамки */
+.nv-c>span{margin-left:.065em}
+.nv-c::before{content:"";position:absolute;inset:-3px;pointer-events:none;
+  border:2px solid currentColor;opacity:.78;transition:opacity .3s}
+.nv-c:hover::before{opacity:1}
+@media(max-width:1000px){.nv-m{display:none}}
+
+/* ═════════ CORE SAMPLE SPINE ═════════ */
+.core{position:fixed;left:16px;top:0;bottom:0;width:46px;z-index:780;pointer-events:none;
+  opacity:0;transition:opacity 1s;display:flex;flex-direction:column;align-items:center;
+  padding:74px 0 30px;color:var(--nvk,#26332B)}
+.core.on{opacity:1}
+.core-tube{flex:1;width:20px;position:relative;overflow:visible;opacity:.85}
+.core-tube::before,.core-tube::after{content:"";position:absolute;top:0;bottom:0;width:16px;
+  background-color:currentColor;opacity:.75;
+  -webkit-mask-image:var(--vl0);mask-image:var(--vl0);
+  -webkit-mask-size:16px 100%;mask-size:16px 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.core-tube::before{left:-7px}
+.core-tube::after{right:-7px;-webkit-mask-image:var(--vl1);mask-image:var(--vl1)}
+.core-fill{position:absolute;inset:0}
+.core-band{position:absolute;left:0;right:0}
+.core-mark{position:absolute;left:-16px;right:-16px;height:1px;background:currentColor;
+  top:0;transition:top .14s linear}
+.core-mark::after{content:"";position:absolute;right:-7px;top:-3px;width:7px;height:7px;
+  background:currentColor;transform:rotate(45deg)}
+.core-n{font-family:var(--ff-m);font-weight:400;font-size:11.5px;letter-spacing:.13em;margin-top:12px;white-space:nowrap}
+.core-l{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  margin-bottom:12px;opacity:.55;writing-mode:vertical-rl;height:150px;white-space:nowrap;text-align:center}
+@media(max-width:1240px){.core{display:none}}
+
+/* ═════════ HERO — PLATE I ═════════ */
+#surface{--pg:#F0EADC;--ik:#26332B}
+
+.hero-shell{display:flex;flex-direction:column;justify-content:flex-start;height:100%;
+  padding-top:0;padding-bottom:clamp(10px,1.6vh,20px)}
+.hero-grid{flex:0 1 auto;min-height:0;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,.36fr);
+  gap:clamp(14px,1.2vw,22px);align-items:center}
+.hero-l{display:flex;flex-direction:column;justify-content:center;min-width:0;
+  padding-left:clamp(0px,3.4vw,72px)}
+.hero-eye{font-family:var(--ff-x);font-size:11.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--soft);white-space:nowrap;
+  margin-bottom:clamp(14px,2.2vh,24px)}
+.hero-h{font-size:clamp(34px,5.3vw,84px);line-height:1.05;letter-spacing:-.022em}
+.hero-h em{display:block;font-style:italic;font-size:1.1em;letter-spacing:-.026em}
+.hero-d{margin-top:clamp(18px,2.8vh,30px);max-width:68ch}
+.hero-act{display:flex;gap:28px;align-items:center;margin-top:clamp(24px,4vh,42px);flex-wrap:wrap}
+
+/* сосуд стоит сам по себе — над ним ничего не проходит */
+.hero-r{min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(10px,1.6vh,18px);
+  --vidw:clamp(320px, min(36vw, 62vh), 660px);
+  --vidh:calc(var(--vidw) / 0.558);
+  --stageh:calc(var(--vidw) * 1.19); --bleed:0.6vw}
+.hero-stage{position:relative;flex:0 1 auto;height:var(--stageh);overflow:visible}
+/* ролик — кадр 9:16; правый край уходит за край экрана, чтобы рука не обрывалась */
+/* справа у ролика дорисован запас кадра (--vpad от ширины банки) — рука уходит
+   за край экрана, и обрез кадра на экран не попадает */
+.hero-vid{position:absolute;left:auto;
+  right:calc(-1 * var(--gut) - var(--bleed) - var(--vidw) * 0.1609);
+  top:50%;transform:translateY(-50%);
+  height:var(--vidh);width:auto;max-width:none;display:block;
+  background:transparent;pointer-events:none;
+  transition:transform 1.15s cubic-bezier(.22,.9,.24,1)}
+/* банка стоит там, где стояла: после ролика её никуда не двигаем */
+.hero-vid.settled{transform:translateY(-50%)}
+
+/* подпись встаёт точно под банкой: банка в кадре по центру, кадр прижат к краю экрана */
+
+@keyframes drop{0%{transform:translateY(-7px);opacity:0}
+  40%{opacity:.8}100%{transform:translateY(7px);opacity:0}}
+
+@media(max-width:980px){
+  .hero-shell{height:auto;min-height:100svh;padding-top:96px;justify-content:flex-start}
+  .hero-grid{grid-template-columns:1fr;gap:clamp(22px,3.6vh,38px);align-items:start;
+    flex:0 0 auto;margin-top:clamp(10px,1.8vh,20px)}
+  .hero-r{height:auto;--vidw:min(62vw,48vh)}
+  .hero-stage{flex:none}
+}
+@media(max-width:620px){
+  .hero-eye{white-space:normal}
+  .hero-r{--vidw:min(72vw,46vh)}
+  
+}
+@media(max-width:560px){
+  .nv{gap:10px}
+  .nv-l{font-size:17px}
+  .nv-c{font-size:10px;letter-spacing:.08em;padding:12px 10px}
+  .core-n,.core-l,.runhead span{white-space:normal}
+  .tbl td,.mtab td:last-child,.stk span{word-break:break-word}
+}
+@media(max-width:700px){
+  .mtab td:last-child{white-space:nowrap}
+  .stk span{padding-right:16px;margin-right:16px}
+}
+
+/* ═════════ TICKER ═════════ */
+.tick{background:#26332B;color:#F0EADC;padding:11px 0;overflow:hidden;position:relative;z-index:6}
+.tick-in{display:flex;width:max-content;animation:mar 64s linear infinite}
+.tick:hover .tick-in{animation-play-state:paused}
+@keyframes mar{to{transform:translateX(-50%)}}
+.tick b{display:flex;align-items:center;gap:34px;font-family:var(--ff-m);font-weight:400;font-size:11.5px;
+  letter-spacing:.13em;text-transform:uppercase;white-space:nowrap;padding-right:34px;opacity:.86}
+
+/* ═════════ ONE ENTRY POINT PER PLATE ═════════ */
+.lede{max-width:min(64ch,100%);margin-bottom:clamp(46px,7.5vh,92px)}
+.lede .h-plate+.deck{margin-top:clamp(18px,2.4vh,26px)}
+.lede .deck{max-width:min(56ch,100%)}
+.fig-cap{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--soft);opacity:.72;margin-top:14px}
+
+/* ═════════ THE WORLD — the page on top is torn off, the next one is under it ═════════ */
+.world{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;--eh:clamp(90px,8.8vw,140px)}
+.stage>.plate{position:absolute;inset:0;height:100svh;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+  padding-top:calc(var(--eh) + 8px);padding-bottom:clamp(30px,5.5vh,80px);
+  --eh:clamp(62px,min(8.8vw,12.5vh),140px);
+  transform-origin:50% 0;backface-visibility:hidden}
+/* лист отрывают по верхнему полю: край рвётся выше любого текста */
+.stage>.plate.tearing{transform-style:preserve-3d;
+  mask-image:var(--edge),linear-gradient(#000,#000);
+  mask-size:100% var(--eh),100% calc(100% - var(--eh) + 1px);
+  mask-position:left top,left var(--eh);
+  mask-repeat:no-repeat;
+  filter:drop-shadow(0 -5px 11px rgba(14,9,3,.42));will-change:transform}
+.stage>.plate.gone,.stage>.plate.far{visibility:hidden}
+/* корешки: от каждой оторванной страницы у сгиба остаётся полоска */
+/* корешок — ровно та половина листа, которой ему теперь не хватает */
+.stubs{position:absolute;left:0;right:0;top:0;height:0;z-index:70;pointer-events:none;
+  --eh:clamp(62px,min(8.8vw,12.5vh),140px)}
+.stub{position:absolute;left:0;right:0;top:0;height:var(--ehn,calc(var(--eh,120px)*var(--ehd,1)))}
+.stub>i,.stub>u{display:block;position:absolute;inset:0;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-position:left top;mask-position:left top;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.stub>i{background:var(--c);-webkit-mask-image:var(--m);mask-image:var(--m)}
+.stub>u{background:color-mix(in srgb,#fff 58%,var(--c));opacity:.82;
+  -webkit-mask-image:var(--mb);mask-image:var(--mb)}
+.fibre{position:absolute;left:0;right:0;top:0;height:var(--eh);z-index:40;pointer-events:none;
+  transform-origin:50% 100%;will-change:transform;
+  opacity:0;background:color-mix(in srgb,#fff 90%,var(--pg));
+  mask-image:var(--edgec);mask-size:100% 100%;mask-position:left top;mask-repeat:no-repeat}
+.stage>.plate.tearing .fibre{opacity:var(--fo,.72)}
+#cellar .fibre,#aquifer .fibre,#cta .fibre{background:color-mix(in srgb,#fff 55%,var(--pg))}
+.stage>.plate::before{display:none}
+/* развороты держат ровно один кадр */
+.plate-pad{padding:clamp(74px,11vh,142px) 0 clamp(40px,6vh,80px)}
+.stage>.plate.plate-pad{padding-top:calc(var(--eh) + 8px)}
+/* разворот ужимается, если не помещается в кадр — ничего не обрезается */
+.stage>.plate>.wrap{flex:0 0 auto;transform:translateY(var(--fity,0px)) scale(var(--fit,1));transform-origin:50% 50%}
+.stage>#surface>.wrap{transform:none}
+
+/* один кадр — один разворот: плотная посадка только в стопке */
+@media(min-width:901px){
+  /* вода: слово и цифры слева, разрез справа — один кадр в любом окне */
+  .stage>#aquifer>.wrap{display:grid;align-items:start;
+    grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+    column-gap:clamp(30px,4.5vw,80px)}
+  .stage>#aquifer .runhead{grid-column:1/-1;grid-row:1}
+  .stage>#aquifer .lede{grid-column:1;grid-row:2;margin-bottom:clamp(18px,3vh,36px)}
+  .stage>#aquifer .mtab{grid-column:1;grid-row:3;margin-top:0}
+  /* верхний слой: слово слева, три образца справа — текст перестаёт копиться внизу */
+  .stage>#topsoil>.wrap{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);
+    column-gap:clamp(38px,5vw,96px);row-gap:clamp(18px,3vh,40px);align-items:start}
+  .stage>#topsoil .runhead{grid-column:1/-1}
+  .stage>#topsoil .lede{grid-column:1;grid-row:2;margin-bottom:0}
+  .stage>#topsoil .spec{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr);
+    margin-top:0;padding-top:0}
+  .stage>#topsoil .spec::before{display:none}
+  .stage>#topsoil .spec-c{display:grid;grid-template-columns:auto minmax(0,1fr);
+    column-gap:clamp(18px,2.2vw,34px);padding:clamp(14px,2.4vh,28px) 0}
+  .stage>#topsoil .spec-c:first-child{padding-top:0}
+  .stage>#topsoil .spec-c:last-child{padding-bottom:0;padding-right:0}
+  .stage>#topsoil .spec-c:not(:last-child)::after{left:0;right:0;top:auto;bottom:-7px;
+    width:auto;height:16px;
+    -webkit-mask-image:var(--hl1);mask-image:var(--hl1);
+    -webkit-mask-size:100% 16px;mask-size:100% 16px}
+  .stage>#topsoil .spec-fig{grid-column:1;grid-row:1/span 3;align-self:center;
+    width:clamp(74px,8.5vw,118px);height:clamp(88px,12vh,140px);margin-bottom:0}
+  .stage>#topsoil .spec-c h3{grid-column:2;grid-row:1;margin-top:0;font-size:clamp(18px,1.6vw,22px)}
+  .stage>#topsoil .spec-c .lat{grid-column:2;grid-row:2;margin-top:6px}
+  .stage>#topsoil .spec-c p{grid-column:2;grid-row:3;margin-top:9px}
+  .stage>#topsoil .spec-c .n{top:0;right:0}
+  /* корни: слово уходит в левую колонку, разрез держит всю высоту —
+     пустой полосы под заголовком больше нет, текст не копится внизу */
+  .stage>#roots>.wrap{height:auto;
+    grid-template-rows:auto auto minmax(0,1fr);
+    grid-template-areas:"rh rh rh" "h f r" "l f r";
+    row-gap:0;align-items:stretch}
+  .stage>#roots .runhead{grid-area:rh}
+  .stage>#roots .roots-cop{margin-bottom:clamp(18px,3.2vh,44px)}
+  .stage>#roots .runhead{grid-area:rh}
+  .stage>#roots .roots-cop{grid-area:h;align-self:start}
+  .stage>#roots .figw-roots{grid-area:f;height:min(64vh,560px);width:auto;max-width:32vw;
+    align-self:center;justify-self:center}
+  .stage>#roots .nd-col{gap:clamp(26px,7vh,96px);padding-block:0;justify-content:center}
+  .stage>#roots .nd-col.lft{grid-area:l}
+  .stage>#roots .nd-col.rgt{grid-area:r}
+  .stage>#aquifer .figw-aq{grid-column:2;grid-row:2/span 2;margin-top:0;
+    width:100%;height:auto;aspect-ratio:900/597;align-self:center}
+  .stage>#aquifer .fig-cap{grid-column:2;grid-row:4;margin-top:10px}
+  .stage>.plate .runhead{margin-bottom:clamp(24px,3.4vh,44px)}
+  .stage>.plate .lede{margin-bottom:clamp(26px,4vh,54px)}
+  .stage>#topsoil .spec{margin-top:clamp(20px,3vh,44px)}
+  .stage>#topsoil .spec-fig{height:clamp(96px,13vh,152px);margin-bottom:14px}
+  .stage>#topsoil .spec-c{padding:20px clamp(18px,2.2vw,34px) 20px}
+  .stage>#topsoil .spec-c p{margin-top:9px}
+  .stage>#aquifer .fig-cap{margin-top:9px}
+  .stage>#aquifer .mtab{margin-top:clamp(10px,1.8vh,22px)}
+  .stage>#aquifer .mtab td{padding:7px 0}
+  .stage>#aquifer .mtab td:last-child{font-size:clamp(21px,2.2vw,30px)}
+  .stage>#aquifer .mtab th{padding-bottom:8px}
+}
+@media(min-width:901px) and (max-height:820px){
+  .stage>#aquifer .mtab td{padding:5px 0}
+  .stage>#aquifer .mtab td:last-child{font-size:23px}
+  .stage>#topsoil .spec-fig{height:clamp(78px,11vh,120px);margin-bottom:11px}
+  .stage>#topsoil .spec-c{padding:15px clamp(16px,2vw,30px) 15px}
+  .stage>#topsoil .spec-c p{font-size:14.5px;margin-top:7px}
+  .stage>.plate.plate-pad{padding-top:calc(var(--eh) - 14px + clamp(24px,4vh,60px));padding-bottom:clamp(24px,4.4vh,56px)}
+  .stage>.plate .lede{margin-bottom:clamp(16px,2.4vh,32px)}
+  .stage>#aquifer .lede{margin-bottom:clamp(12px,2vh,26px)}
+  .stage>#aquifer .fig-cap{margin-top:6px}
+  .stage>.plate .runhead{margin-bottom:clamp(16px,2.4vh,30px)}
+}
+
+/* на телефоне стопка не нужна — там обычная прокрутка */
+@media(max-width:900px){
+  .world{height:auto!important}
+  .stage{position:static;height:auto;overflow:visible}
+  .stage>.plate{position:relative;inset:auto;height:auto;overflow:hidden;padding-top:0;
+    -webkit-mask-image:none!important;mask-image:none!important}
+  .stage>.plate.plate-pad{padding-top:clamp(52px,8vh,96px)}
+  .stubs{display:none}
+  .stage>.plate::before{display:block}
+  }
+
+/* ═════════ TOPSOIL ═════════ */
+#topsoil{--pg:#E9E0CC;--ik:#5C3D1E}
+.plate-pad{padding:clamp(74px,11vh,142px) 0 clamp(80px,12vh,158px)}
+
+.spec{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(56px,8vh,100px);position:relative;padding-top:8px}
+.spec::before{content:"";position:absolute;left:0;right:0;top:-7px;height:16px;
+  background-color:currentColor;opacity:.40;
+  -webkit-mask-image:var(--hlt);mask-image:var(--hlt);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+@media(max-width:860px){.spec{grid-template-columns:1fr}}
+.spec-c{padding:34px clamp(22px,2.6vw,40px) 40px;position:relative}
+.spec-c:not(:last-child)::after{content:"";position:absolute;right:-7px;top:8%;bottom:8%;width:16px;
+  background-color:currentColor;opacity:.26;
+  -webkit-mask-image:var(--vl0);mask-image:var(--vl0);
+  -webkit-mask-size:16px 100%;mask-size:16px 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.spec-c:first-child{padding-left:0}
+.spec-c:last-child{padding-right:0}
+@media(max-width:860px){.spec-c{border-right:0;border-bottom:1px solid var(--edge2)}}
+.spec-fig{height:clamp(150px,20vh,214px);margin-bottom:22px;
+  -webkit-mask-size:contain;mask-size:contain}
+.spec-c h3{font-size:23px;margin-top:6px;letter-spacing:-.012em}
+.spec-c .lat{font-family:var(--ff-m);font-style:normal;
+  font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;opacity:.5;margin-top:9px}
+.spec-c p{line-height:1.6;margin-top:12px;opacity:.92}
+.spec-c .n{position:absolute;top:20px;right:clamp(16px,2vw,28px);font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;opacity:.5}
+
+/* ═════════ ROOTS ═════════ */
+#roots{--pg:#DCCBAB;--ik:#7A3517}
+
+.roots-grid{height:100%;display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"rh rh rh" "h f r" "l f r";
+  grid-template-rows:auto auto minmax(0,1fr);
+  column-gap:clamp(18px,2.2vw,44px);
+  row-gap:clamp(20px,4.4vh,64px);
+  padding-top:clamp(72px,10vh,116px);padding-bottom:clamp(26px,4vh,54px)}
+.roots-cop{grid-area:h}
+.roots-grid>.runhead{grid-area:rh}
+.roots-cop h2{max-width:14ch}
+
+.nd-col{display:flex;flex-direction:column;justify-content:center;
+  gap:clamp(26px,6vh,72px);min-width:0;padding-block:clamp(14px,3vh,36px)}
+.nd-col.lft{grid-area:l;align-items:stretch}
+.nd-col.rgt{grid-area:r;align-items:stretch}
+
+.figw{position:relative}
+.fig-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  display:none;background:transparent;pointer-events:none;z-index:2}
+.figw.on .fig-cv{display:block}
+.fig-src{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.figw.on .eng-base{visibility:hidden}
+/* уровень в бочонке живёт поверх ролика — он читает дни брожения */
+/* уровень брожения виден только в среднем бочонке — там, где он и нарисован */
+.crock-lvl{position:absolute;left:45%;width:19%;top:33%;bottom:21%;z-index:3;
+  pointer-events:none;overflow:hidden}
+/* пузырьки живут в среднем бочонке */
+.crock-bub{position:absolute;left:44.5%;width:20%;top:35%;height:45%;z-index:4;
+  pointer-events:none;opacity:.85}
+.figw-roots{grid-area:f;align-self:end;justify-self:center;height:100%;
+  aspect-ratio:663/1217;max-width:38vw}
+.figw-crocks{order:2;aspect-ratio:860/570;height:auto;width:min(100%,560px);
+  justify-self:center;margin-inline:auto}
+.figw-aq{position:relative;z-index:3;aspect-ratio:900/597;
+  width:min(100%,clamp(480px,74vh,820px));height:auto;margin-inline:auto;
+  margin-top:clamp(20px,3.2vh,44px)}
+.roots-fig{position:absolute;inset:0;align-self:end;justify-self:center;
+  transform:scale(var(--rs,1));transform-origin:50% 100%;
+  opacity:.82;-webkit-mask-size:contain;mask-size:contain}
+.roots-fig{
+  -webkit-mask-image:var(--eng),linear-gradient(180deg,#000 0,#000 var(--wp,6%),rgba(0,0,0,.25) calc(var(--wp,6%) + 7%),transparent calc(var(--wp,6%) + 15%));
+  mask-image:var(--eng),linear-gradient(180deg,#000 0,#000 var(--wp,6%),rgba(0,0,0,.25) calc(var(--wp,6%) + 7%),transparent calc(var(--wp,6%) + 15%));
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+  -webkit-mask-size:contain,100% 100%;mask-size:contain,100% 100%;
+  -webkit-mask-position:center,center;mask-position:center,center;
+  -webkit-mask-repeat:no-repeat,no-repeat;mask-repeat:no-repeat,no-repeat}
+
+.nd{position:relative;width:100%;opacity:0;transform:translateY(8px);
+  transition:opacity .8s,transform .8s cubic-bezier(.2,.9,.2,1)}
+/* примечания стоят у полей разворота, к разрезу от них тянется выноска */
+.nd>*{max-width:min(460px,100%)}
+.nd-col.rgt .nd>*{margin-left:auto}
+.nd.on{opacity:1;transform:none}
+
+.nd .k{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;opacity:.55;display:block;margin-bottom:6px}
+.nd b{display:block;font-family:var(--ff-t);font-weight:700;font-size:21px;letter-spacing:-.012em;margin-top:8px;
+  padding-bottom:9px;position:relative}
+.nd b::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:16px;
+  background-color:currentColor;opacity:.38;
+  -webkit-mask-image:var(--hl2);mask-image:var(--hl2);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.nd span{display:block;font-family:var(--ff-x);line-height:1.55;margin-top:9px;opacity:.92}
+
+@media(max-width:1200px){.nd b{font-size:19px}.nd span{font-size:14.5px}}
+@media(max-width:1000px){.figw-roots{max-width:30vw}}
+@media(max-width:900px){
+
+  .roots-grid{display:flex;flex-direction:column;height:auto;padding:104px 0 76px}
+  .roots-cop{order:1}
+  .figw-roots{order:2;width:min(320px,74vw);max-width:none;height:auto;aspect-ratio:663/1217;
+    margin:30px auto 10px;transform:none;opacity:.9}
+  .nd-col{display:contents}
+  .nd-col.rgt{text-align:left}
+  .nd-col.lft .nd:nth-child(1){order:3}
+  .nd-col.rgt .nd:nth-child(1){order:4}
+  .nd-col.lft .nd:nth-child(2){order:5}
+  .nd-col.rgt .nd:nth-child(2){order:6}
+  .nd{width:auto;max-width:none;opacity:1;transform:none;margin-top:30px;text-align:left}
+  .nd::after{display:none}
+  .hero-r{min-height:62vh;padding-top:26px}
+}
+
+/* ═════════ CELLAR ═════════ */
+#cellar{--pg:#40301F;--ik:#EBDCBE}
+.cellar-in{position:absolute;inset:0;display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,70px)}
+.cellar-in>.figw-crocks{order:2}
+.cellar-in>div:not(.cellar-fig){order:1}
+@media(max-width:900px){.cellar-in>.figw-crocks{order:1}.cellar-in>div:not(.figw-crocks){order:2}}
+.cellar-fig{position:absolute;inset:0;-webkit-mask-size:contain;mask-size:contain;opacity:.9}
+/* не линейка поперёк рисунка, а мягко поднимающийся настой */
+.crock-fill{position:absolute;left:0;right:0;bottom:0;opacity:.5;
+  height:var(--fillh,0%);transition:height .28s linear;
+  background:linear-gradient(180deg,
+    transparent 0,
+    color-mix(in srgb,currentColor 9%,transparent) 14px,
+    color-mix(in srgb,currentColor 16%,transparent) 100%)}
+.day{font-family:var(--ff-t);font-size:clamp(56px,7.4vw,104px);line-height:.9;font-weight:700;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.day sup{font-size:.2em;letter-spacing:.13em;vertical-align:super;font-weight:500;opacity:.5}
+.tbl,.tbl td,.mtab,.mtab td,.mtab th{color:inherit}
+.tbl{width:100%;border-collapse:collapse;margin-top:26px}
+.tbl td::before{content:"";position:absolute;left:0;right:0;top:-7px;height:16px;
+  background-color:currentColor;opacity:.30;
+  -webkit-mask-image:var(--hl0);mask-image:var(--hl0);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.tbl td{position:relative;padding:13px 0;font-family:var(--ff-m);font-weight:400;font-size:11.5px;
+  letter-spacing:.13em;text-transform:uppercase;opacity:.72}
+.tbl td:last-child{text-align:right;opacity:1}
+@media(max-width:900px){.cellar-in{position:static;grid-template-columns:1fr;align-content:center;
+    padding:118px 0 58px}
+  .figw-crocks{width:min(100%,420px)}}
+
+/* ═════════ AQUIFER ═════════ */
+#aquifer{--pg:#152F3C;--ik:#CBDFE2}
+.aq-fig{position:absolute;inset:0;opacity:.9;
+  -webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center}
+#aqcv{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:.5}
+.mtab{width:100%;border-collapse:collapse;margin-top:clamp(30px,5vh,52px);position:relative;z-index:3}
+.mtab th{text-align:left;font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;
+  text-transform:uppercase;font-weight:400;opacity:.5;padding-bottom:12px;position:relative}
+.mtab th::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:16px;
+  background-color:currentColor;opacity:.42;
+  -webkit-mask-image:var(--hl3);mask-image:var(--hl3);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.mtab td{padding:16px 0;position:relative;vertical-align:baseline}
+.mtab td::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:16px;
+  background-color:currentColor;opacity:.22;
+  -webkit-mask-image:var(--hl1);mask-image:var(--hl1);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.mtab td:first-child{font-family:var(--ff-x);font-size:16px}
+.mtab td:last-child{text-align:right;font-family:var(--ff-t);
+  font-size:clamp(26px,2.9vw,38px);font-weight:700}
+.mtab td em{font-family:var(--ff-m);font-style:normal;font-size:11.5px;letter-spacing:.13em;
+  text-transform:uppercase;opacity:.5;margin-left:8px}
+
+/* ═════════ THE RISE ═════════ */
+#flavors{--pg:#E3DDCB;--ik:#2B3A30;background:#E3DDCB;color:#2B3A30;
+  transition:background 1.1s cubic-bezier(.4,0,.2,1),color 1.1s cubic-bezier(.4,0,.2,1)}
+.hz{position:sticky;top:0;height:100%;overflow:hidden;display:flex;align-items:flex-start;
+  padding-top:clamp(200px,31vh,300px);padding-bottom:clamp(88px,13vh,132px)}
+.hz-track{display:flex;align-items:flex-start;gap:clamp(30px,4.2vw,84px);
+  padding-inline:max(80px,calc(50vw - 250px));will-change:transform;position:relative;z-index:3}
+.fl{flex:none;width:clamp(214px,20.5vw,292px);text-align:center;position:relative;padding-bottom:10px}
+.hz-track::after{content:'';flex:none;width:clamp(40px,6vw,110px)}
+.fl-img{height:var(--flh,min(31vh,300px));width:auto;margin:0 auto;filter:drop-shadow(0 16px 12px rgba(0,0,0,.16))}
+.fl-plinth{display:block;height:16px;background-color:currentColor;opacity:.5;margin:clamp(16px,2.4vh,30px) 8% 0;position:relative;
+  -webkit-mask-image:var(--hl1);mask-image:var(--hl1);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.fl-plinth::after{content:"";position:absolute;left:-4%;right:-4%;top:1px;height:14px;opacity:.3;
+  background:repeating-linear-gradient(72deg,currentColor 0 1px,transparent 1px 6px)}
+.fl .no{font-family:var(--ff-m);font-weight:400;text-transform:uppercase;font-size:11.5px;letter-spacing:.13em;opacity:.55;margin-bottom:clamp(14px,2vh,24px);display:block}
+.fl h3{font-size:clamp(18px,1.7vw,23px);margin-top:clamp(22px,3.2vh,40px);letter-spacing:-.012em;line-height:1.14}
+.fl .nt{font-family:var(--ff-x);font-style:normal;opacity:.82;margin-top:8px;
+  min-height:1.5em}
+.fl .fig{display:flex;justify-content:center;gap:18px;margin-top:clamp(12px,1.8vh,20px);
+  font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;opacity:.6}
+.hz-head{position:absolute;left:0;right:0;top:clamp(74px,12vh,120px);z-index:4;pointer-events:none}
+.stage>#flavors .hz-head{top:0}
+/* на полке заголовок идёт одной строкой — вертикаль отдаём банкам */
+.hz-head .h-plate{font-size:clamp(24px,min(2.6vw,5vh),42px)}
+.hz-head .h-plate br{display:none}
+.hz-head .h-plate em{display:inline;font-size:1.04em;margin-left:.18em}
+.stage>#flavors{padding-top:calc(var(--eh) * 0.82 + 8px)}
+.stage>#flavors .hz-head .runhead{margin-bottom:clamp(10px,1.5vh,16px)}
+.stage>#flavors .hz-track{padding-inline:var(--gut)}
+.stage>#flavors .hz-track::after{width:clamp(20px,3vw,60px)}
+.hz-foot{position:absolute;left:0;right:0;bottom:clamp(22px,4vh,44px);z-index:4;
+  display:flex;align-items:center;gap:16px}
+.hz-bar{flex:1;height:16px;background-color:currentColor;opacity:.34;position:relative;
+  -webkit-mask-image:var(--hl2);mask-image:var(--hl2);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.hz-bar i{position:absolute;left:0;top:-1px;height:3px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:left center}
+
+/* ═════════ CTA ═════════ */
+#cta{--pg:#26332B;--ik:#EFE9DC}
+.cta-h{font-size:clamp(38px,5.4vw,82px);line-height:1.04;letter-spacing:-.018em}
+.cta-stack{max-width:min(780px,100%);margin-inline:auto;text-align:center;
+  padding-top:clamp(40px,7vh,90px);padding-bottom:clamp(20px,4vh,50px)}
+.cta-stack .deck{max-width:46ch;margin:clamp(22px,3.4vh,36px) auto 0}
+.cta-stack .frm{margin-inline:auto}
+.cta-stack .stk{justify-content:center;margin-top:clamp(34px,5vh,52px)}
+.cta-stack .stk span{padding-right:0;margin-right:0;padding-inline:14px}
+.frm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:30px;max-width:460px;align-items:stretch}
+.frm input{min-width:0;min-height:52px;background:color-mix(in srgb,var(--ik) 7%,transparent);
+  border:1px solid var(--edge);outline:none;color:var(--ik);
+  font-family:var(--ff-x);font-size:16px;padding:12px 16px;
+  transition:border-color .3s,background .3s}
+.frm input:hover{border-color:color-mix(in srgb,var(--ik) 46%,transparent)}
+.frm input:focus{border-color:var(--ik);background:color-mix(in srgb,var(--ik) 11%,transparent)}
+.frm input::placeholder{color:color-mix(in srgb,var(--ik) 52%,transparent)}
+.frm button{min-height:52px;background:none;border:0;cursor:pointer;color:var(--pg);position:relative;isolation:isolate;
+  font-family:var(--ff-m);font-weight:400;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  padding:0 26px;transition:opacity .3s}
+.frm button::before{content:"";position:absolute;inset:-2px;z-index:-1;background-color:var(--ik);
+  -webkit-mask-image:var(--hboxf);mask-image:var(--hboxf);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.frm button:hover{opacity:.86}
+.frm .frm-note{grid-column:1 / -1;font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--soft);margin-top:4px}
+.stk{display:flex;flex-wrap:wrap;gap:0;margin-top:46px;position:relative;padding-top:6px}
+.stk::before{content:"";position:absolute;left:0;right:0;top:-7px;height:16px;
+  background-color:currentColor;opacity:.3;
+  -webkit-mask-image:var(--hl3);mask-image:var(--hl3);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.stk span{font-family:var(--ff-m);font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  padding:12px 18px 12px 0;margin-right:18px;opacity:.55}
+.stk .stk-k{opacity:.42;padding-right:22px;margin-right:22px;border-right:1px solid var(--edge2)}
+.cta-stack .stk .stk-k{border-right:0;flex:1 0 100%;padding:0 0 6px;margin:0;text-align:center}
+
+footer{background-color:#1B211C;background-image:var(--pscr),var(--pmul);background-size:1100px 1100px,256px 256px;
+  background-blend-mode:screen,multiply;color:#D9D2C2;padding:56px 0 26px}
+.f-g{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:30px}
+@media(max-width:800px){.f-g{grid-template-columns:1fr 1fr}}
+.f-g h4{font-family:var(--ff-m);font-weight:400;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;
+  opacity:.4;margin-bottom:13px}
+.f-g a{display:block;font-size:15.5px;padding:3px 0;opacity:.72;transition:opacity .25s}
+.f-g a:hover{opacity:1}
+.f-b::before{content:"";position:absolute;left:0;right:0;top:-7px;height:16px;
+  background-color:currentColor;opacity:.22;
+  -webkit-mask-image:var(--hl2);mask-image:var(--hl2);
+  -webkit-mask-size:100% 16px;mask-size:100% 16px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.f-b{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:48px;padding-top:18px;position:relative;font-family:var(--ff-m);font-size:11.5px;
+  letter-spacing:.13em;text-transform:uppercase;opacity:.42}
+
+/* ═════════ KEYBOARD ═════════ */
+:focus{outline:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.frm input:focus-visible{outline-offset:1px}
+nav a:focus-visible,footer a:focus-visible{outline-color:currentColor}
+
+/* ═════════ TOUCH TARGETS ═════════ */
+@media(pointer:coarse){
+  .nv-a{padding-top:13px;padding-bottom:15px}
+  .nv-c{padding:14px 16px}
+  .nv-l{display:inline-block;padding:9px 0}
+  .f-g a{padding:11px 0}
+  .lnk{padding:14px 0 15px}
+  .btnp{padding-top:15px;padding-bottom:15px}
+}
+
+/* the headline block owns the top of the frame; the cans start below it */
+@media(max-width:900px){
+  .hz-head{top:clamp(72px,11vh,108px)}
+  .hz-track{align-items:flex-start}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .rv{opacity:1;transform:none}.wl i{transform:none}.call{opacity:1}
+  /* ролик не прячем и не подменяем фоном — иначе банка встаёт не по центру:
+     скрипт просто ставит его на последний кадр, где рука уже ушла */
+  .hero-vid{visibility:visible}
+}
+
+/* очень широкое и низкое окно — разворот должен влезать без съёживания текста */
+@media(min-width:901px) and (max-height:760px){
+  .stage>.plate{padding-bottom:clamp(22px,4vh,48px)}
+  .stage>.plate .runhead{margin-bottom:clamp(14px,2.2vh,26px)}
+  .stage>.plate .lede{margin-bottom:clamp(16px,2.6vh,32px)}
+  .h-plate{font-size:clamp(26px,min(3.6vw,7.4vh),54px)}
+  .deck{font-size:clamp(14px,min(1.15vw,2.5vh),17px)}
+  .nd-col{gap:clamp(12px,2.4vh,26px)}
+  .day{font-size:clamp(40px,min(7.4vw,13vh),104px)}
+
+  .fl h3{font-size:clamp(15px,min(1.5vw,3vh),20px);margin-top:clamp(14px,2.2vh,24px)}
+  .fl .no{margin-bottom:clamp(10px,1.6vh,18px)}
+  .fl-plinth{margin-top:clamp(12px,1.8vh,22px)}
+  .fl .nt{min-height:1.3em}
+  .fl .fig{margin-top:clamp(10px,1.4vh,16px)}
+  .fl .nt{font-size:13px;margin-top:5px}
+  .fl .fig{margin-top:8px;font-size:10.5px;gap:12px}
+
+  .hz-foot{bottom:clamp(10px,1.8vh,30px)}
+}
+@media(min-width:901px) and (max-height:600px){
+  .stage>.plate{padding-bottom:20px}
+  .h-plate{font-size:clamp(23px,7vh,42px)}
+}
+
+/* ═════════ ПОМЕТКИ ОТ РУКИ ═════════
+   слой подписей на плашке — то, что натуралист дописывает карандашом
+   поверх оттиска: номера фигур, латынь, подписи к рисункам, вкусовые ноты */
+.spec-c .lat,.fig-cap,.spec-c .n,.nd .k,.core-n,.fl .nt{
+  font-family:var(--ff-h);text-transform:none;letter-spacing:0;font-weight:400}
+.spec-c .lat{font-size:1.28em;opacity:.62;margin-top:4px}
+.spec-c .n{font-size:16px;opacity:.6}
+.fig-cap{font-size:17px;letter-spacing:.01em;opacity:.7;margin-top:10px}
+.nd .k{font-size:23px;opacity:.7;margin-bottom:4px;line-height:1}
+.core-n{font-size:15px}
+.fl .nt{font-size:19px;opacity:.72;line-height:1.3;min-height:1.35em}
+@media(min-width:901px) and (max-height:760px){
+  .fl .nt{font-size:16.5px}
+  .spec-c .n{font-size:13.5px}
+}
+
+/* ═════════ НАБОР ОТ РУКИ ═════════
+   у Caveat маленькое очко, поэтому вся наборная часть идёт крупнее
+   и на более просторном интерлиньяже, чем это было бы для гротеска */
+body{font-size:19px;line-height:1.62}
+.deck{font-size:clamp(17.5px,1.42vw,20px);line-height:1.6}
+.nd span{font-size:18px;line-height:1.55}
+.spec-c p{font-size:18px;line-height:1.56}
+/* прописные вразрядку в рукописной гарнитуре не читаются — снимаем везде */
+.plate :where(span,b,em,a,button,td,th,div,p,h4,li),.hero-eye,.frm-note,.f-g a,.f-g h4,.stk span,button,.hz-foot span,.mono-sm,.runhead span,.core-l,.fl .no,.fl .fig,.tbl td,.mtab th,.lnk,.btnp,.nv-c,.nv-a,footer :where(span,a,h4,p){
+  text-transform:none;letter-spacing:.02em}
+.h-plate,.h-plate em,.hero-h,.hero-h em,.day,.day sup,.spec-c h3,.fl h3,.nd b{letter-spacing:inherit}
+.frm .frm-note,.frm button,.tick-in b,.mtab td em,.tbl td em,.day sup,.fl h3 em,.nd b em{text-transform:none;letter-spacing:.02em}
+.mono-sm,.runhead span,.core-l{font-size:14px}
+.fl .no,.fl .fig{font-size:14.5px}
+.tbl td,.mtab th{font-size:14.5px;letter-spacing:.02em}
+.nv-c,.btnp,.lnk{font-size:15px;letter-spacing:.03em}
+.nv-a{font-size:15.5px}
+.fig-cap{font-size:16px;letter-spacing:.01em;opacity:.85}
+.nd .k{font-size:19px}
+.core-n{font-size:15px}
+.spec-c .lat{font-size:17px;opacity:.72}
+.fl .nt{font-size:17.5px}
+.mtab td:last-child em{font-family:var(--ff-x)}
+
+/* тень листа, который уходит вниз — падает на открывающийся разворот */
+.fall-shade{position:absolute;left:0;right:0;top:0;height:62vh;z-index:3;
+  pointer-events:none;opacity:0;transform-origin:50% 0;will-change:opacity,transform;
+  background:linear-gradient(180deg,
+    rgba(0,0,0,.26) 0,
+    rgba(0,0,0,.19) 22%,
+    rgba(0,0,0,.11) 46%,
+    rgba(0,0,0,.045) 70%,
+    rgba(0,0,0,0) 100%)}
+
+/* изгиб листа: под сгибом он повёрнут к свету, низ уходит от света */
+.bend-l{position:absolute;inset:-22% 0;z-index:2;pointer-events:none;opacity:0;
+  will-change:opacity,transform;
+  background-repeat:no-repeat;background-size:100% 100%;
+  background-image:linear-gradient(180deg,
+    rgba(255,255,255,.17) 0,
+    rgba(255,255,255,.07) 13%,
+    rgba(255,255,255,0) 27%,
+    rgba(0,0,0,.05) 46%,
+    rgba(0,0,0,.13) 72%,
+    rgba(0,0,0,.24) 100%)}
+
+/* ═════════════════════════════════════════════════════════
+   ТЕЛЕФОН — отдельный слой. Всё ниже действует только на
+   узких экранах и ничего не меняет в десктопной вёрстке.
+   ═════════════════════════════════════════════════════════ */
+@media(max-width:900px){
+
+  /* — ритм страницы — */
+  :root{--gut:22px}
+  body{font-size:17.5px;line-height:1.60}
+
+  /* верхнее поле разворота: колонтитул не должен лезть под рваную кромку */
+  .stage>.plate.plate-pad{padding-top:118px;padding-bottom:64px}
+  .stage>#surface,#surface{padding-bottom:0}
+
+  /* — шапка — */
+  .nv{gap:12px}
+  .nv-l{font-size:18px}
+  .nv-c{font-size:10.5px;letter-spacing:.09em;padding:13px 14px 11px;min-height:44px}
+  #nav{padding:10px 0}
+
+  /* — колонтитул разворота — */
+  .runhead{margin-bottom:26px}
+  .runhead span{font-size:12px}
+
+  /* — заголовки — */
+  .h-plate{font-size:clamp(30px,8.6vw,40px);line-height:1.08}
+  .lede .deck{margin-top:14px}
+}
+
+/* ─── ПЕРВЫЙ ЭКРАН ─── */
+@media(max-width:900px){
+  .hero-shell{min-height:100svh;padding-top:88px;padding-bottom:22px;
+    justify-content:flex-start}
+  .hero-grid{grid-template-columns:1fr;gap:0;align-items:start;margin-top:0}
+  .hero-l{padding-left:0}
+  .hero-eye{margin-bottom:16px;font-size:11px}
+  .hero-h{font-size:clamp(33px,9.4vw,46px);line-height:1.04}
+  .hero-d{margin-top:18px;max-width:none}
+  .hero-act{margin-top:24px;gap:22px;align-items:center;flex-wrap:nowrap}
+  .hero-act .btnp{flex:0 0 auto;text-align:center;padding:15px 22px;min-height:48px;
+    display:inline-flex;align-items:center;justify-content:center}
+  .hero-act .lnk{flex:0 0 auto;display:inline-flex;align-items:center;min-height:48px}
+
+  /* банка стоит по центру под текстом, а не уезжает за правый край */
+  .hero-grid{align-content:start}
+  .hero-r{height:auto;min-height:0;padding-top:0;--vidw:126vw;--bleed:0px;
+    margin-top:clamp(12px,2vh,18px);gap:10px;
+    justify-content:flex-start;align-self:start}
+  /* рука уходит за правый край кадра, и этот срез нельзя показывать.
+     поэтому окно кадра само шире экрана: оно режет кадр уже за краем стекла,
+     а видимой границей руки становится край экрана */
+  /* ролик шире экрана и ничем не обрезается: правый край с обрубленной рукой
+     физически за пределами экрана, а банка ставится по центру экрана —
+     её середина приходится на 0.4323 ширины ролика */
+  .hero-stage{position:relative;overflow:visible;width:100%;
+    height:calc(var(--vidw)*1.18)}
+  .hero-vid{position:absolute;right:auto;
+    left:calc(50% - var(--vidw)*0.4323);
+    top:50%;transform:translateY(calc(-50% - var(--vidw)*0.02));
+    height:auto;width:var(--vidw);max-width:none;margin:0}
+  .hero-vid.settled{transform:translateY(calc(-50% - var(--vidw)*0.02))}
+
+}
+
+/* ─── ТОПСОЙЛ: три образца в столбик ─── */
+@media(max-width:900px){
+  
+  /* в столбик колонки не должны разъезжаться боковыми полями */
+  .spec{margin-top:40px}
+  .spec-c{padding:30px 0 34px}
+  .spec-c:first-child{padding-top:22px}
+  .spec-c:last-child{padding-bottom:0}
+  .spec-c:not(:last-child)::after{display:none}
+  .spec-c:not(:last-child){border-bottom:1px solid var(--edge2)}
+  .spec-fig{height:150px;margin-bottom:16px}
+  .spec-c h3{font-size:21px}
+  .fig-src{margin-bottom:4px}
+}
+
+/* ─── КОРНИ: разрез и четыре примечания ─── */
+@media(max-width:900px){
+  .roots-grid{padding:118px 0 64px!important}
+  .roots-cop h2{margin-bottom:0}
+  .figw-roots{width:min(316px,82vw);margin:22px auto 2px}
+  .nd{margin-top:24px}
+  .nd-col.lft .nd:nth-child(1){margin-top:30px}
+  /* номер встаёт в строку с названием — пункт читается одним куском */
+  .nd .k{display:inline;margin:0;font-size:11px;vertical-align:.08em;margin-right:.55em}
+  .nd b{display:inline;font-size:19.5px;padding-bottom:0}
+  .nd b::after{display:none}
+  .nd span{margin-top:7px;font-size:16px}
+  .nd .k+b{margin-top:0}
+}
+
+/* ─── ПОГРЕБ ─── */
+@media(max-width:900px){
+  .cellar-in{gap:26px}
+  .day{margin-top:26px}
+  .mtab{margin-top:22px}
+}
+
+/* ─── ВОДА: таблица анализа ─── */
+@media(max-width:900px){
+  .tbl{margin-top:26px}
+  .tbl td{padding-top:15px;padding-bottom:15px}
+  .tbl td:last-child{white-space:nowrap}
+  .tbl td em{margin-left:.45em}
+  .aq-fig{margin-top:8px}
+}
+
+/* ─── ПЯТЬ ВКУСОВ: карусель по одной банке ─── */
+@media(max-width:900px){
+  /* полка становится обычной лентой в потоке — заголовок больше не уезжает под шапку */
+  .stage>#flavors,#flavors{padding-top:118px;padding-bottom:58px}
+  .hz{position:static;height:auto;display:block;overflow:visible;
+    padding-top:0!important;padding-bottom:0!important}
+  .hz-head{position:static;top:auto}
+  .hz-head .h-plate{margin-top:16px!important}
+  .hz-track{position:relative;transform:none!important;margin-top:28px;
+    overflow-x:auto;overflow-y:hidden;
+    gap:clamp(18px,5vw,30px);
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none}
+  .hz-track::-webkit-scrollbar{display:none}
+  .hz-foot{position:static;bottom:auto;margin-top:26px}
+  .fl{width:min(72vw,300px);scroll-snap-align:center}
+  .fl .no{margin-bottom:12px}
+  .fl-img{height:min(34vh,272px)}
+  .fl-plinth{margin-top:16px}
+  .fl h3{font-size:20px;margin-top:20px}
+  .hz-head .h-plate{font-size:clamp(26px,7.6vw,34px)}
+  .fl-img{height:min(34vh,272px)}
+}
+
+/* ─── ФИНАЛ: подписка и полки ─── */
+@media(max-width:900px){
+  .cta-h{font-size:clamp(34px,9.6vw,44px)}
+  .cta-stack .deck{margin-top:20px}
+  /* поле и кнопка — в столбик, каждая во всю ширину и под палец */
+  .frm{grid-template-columns:1fr;gap:12px;margin-top:26px;max-width:none}
+  .frm input{min-height:54px;font-size:16px}
+  .frm button{min-height:54px;padding:0 20px}
+  .frm .frm-note{margin-top:8px;text-align:center}
+  .stk{margin-top:38px;justify-content:center;row-gap:2px}
+  .cta-stack .stk span{padding-inline:9px;padding-block:9px;font-size:11px;letter-spacing:.1em}
+}
+
+/* ─── ПОДВАЛ ─── */
+@media(max-width:560px){
+  footer{padding:44px 0 22px}
+  .f-g{grid-template-columns:1fr 1fr;gap:26px 22px}
+  .f-g>div:first-child{grid-column:1 / -1}
+  .f-b{margin-top:34px;gap:10px;flex-direction:column}
+}
+
+/* ─── ТЕЛЕФОН ЛЁЖА И НИЗКИЕ ЭКРАНЫ ─── */
+@media(max-width:900px) and (max-height:560px){
+  .hero-shell{min-height:0;padding-top:76px;padding-bottom:26px}
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,.42fr);
+    gap:clamp(18px,3vw,34px);align-items:center}
+  .hero-l{justify-content:center}
+  .hero-h{font-size:clamp(28px,4.4vw,40px)}
+  .hero-d{margin-top:12px}
+  .hero-act{margin-top:16px}
+  /* в лежачем кадре правая колонка доходит до самого края стекла —
+     иначе срез руки остаётся внутри экрана */
+  .hero-r{margin-top:0;--vidw:min(30vw,46vh);
+    margin-right:calc(-1*var(--gut) - 30px)}
+  .hero-eye{margin-bottom:10px}
+  .stage>.plate.plate-pad,.stage>#flavors,#flavors{padding-top:86px;padding-bottom:44px}
+  .roots-grid{padding:86px 0 44px!important}
+  .cellar-in{padding:86px 0 44px}
+  .h-plate{font-size:clamp(26px,5.4vw,36px)}
+}
+
+/* ─── УЗКИЕ ЭКРАНЫ ─── */
+@media(max-width:360px){
+  :root{--gut:18px}
+  .nv-c{font-size:10px;padding:13px 11px 11px}
+  .hero-h{font-size:clamp(29px,9vw,34px)}
+  .hero-r{--vidw:126vw}
+  .hero-act{gap:14px}
+  .hero-act .btnp{padding:15px 16px}
+  .fl{width:min(78vw,280px)}
+  .stk span{padding-inline:8px}
+}
+
+@media(max-width:900px) and (max-height:430px){
+  .hero-shell{padding-top:66px;padding-bottom:18px}
+  .hero-h{font-size:clamp(24px,3.9vw,32px)}
+  .hero-d{margin-top:9px;font-size:15px}
+  .hero-act{margin-top:12px}
+  .hero-act .btnp{padding:11px 18px;min-height:42px}
+  .hero-act .lnk{min-height:42px}
+  .hero-r{--vidw:min(27vw,42vh)}
+}
+
+/* ─── ТЕЛЕФОН: безопасные поля, касания, прокрутка ─── */
+@media(max-width:900px){
+  /* вырез и домашняя полоса не должны резать вёрстку */
+  .wrap{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  nav{padding-top:calc(10px + env(safe-area-inset-top))}
+  nav.stuck{padding-top:calc(8px + env(safe-area-inset-top))}
+  .hero-shell{padding-top:calc(88px + env(safe-area-inset-top))}
+  footer{padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+
+  /* касание: без синей вспышки, без резинового отскока у ленты */
+  a,button,input,.fl,.hz-track{-webkit-tap-highlight-color:transparent}
+  .hz-track{overscroll-behavior-x:contain}
+  body{overscroll-behavior-y:none}
+}
+
+/* ─── УЗКИЙ КАДР: превью, миниатюры, всё что уже телефона ───
+   ниже 340 px раскладка перестаёт держаться на фиксированных пикселях
+   и начинает масштабироваться от ширины кадра — так тонкая рамка
+   показывает уменьшённый макет, а не обрезанный по буквам */
+@media(max-width:340px){
+  :root{--gut:5vw}
+  body{font-size:5vw;line-height:1.55}
+  #nav{padding:3vw 0}
+  .nv{gap:3vw}
+  .nv-l{font-size:5.4vw}
+  .nv-c{font-size:3vw;letter-spacing:.06em;padding:3.4vw 3.6vw 2.8vw;min-height:0}
+  .runhead span,.mono-sm,.core-l,.core-n{font-size:3.4vw}
+  .hero-shell{padding-top:24vw;padding-bottom:6vw}
+  .hero-eye{font-size:3.1vw;margin-bottom:4vw}
+  .hero-h{font-size:9.6vw}
+  .hero-d{margin-top:5vw}
+  .hero-act{margin-top:6vw;gap:5vw;flex-wrap:wrap}
+  .hero-act .btnp{padding:4vw 5.6vw;min-height:0;font-size:4vw}
+  .hero-act .lnk{min-height:0;font-size:4vw}
+  .hero-r{--vidw:126vw}
+  .hero-stage{width:100%;height:calc(var(--vidw)*1.18)}
+  .h-plate{font-size:9vw}
+  .deck{font-size:4.6vw}
+  .stage>.plate.plate-pad,.stage>#flavors,#flavors,.cellar-in,.roots-grid{padding-top:26vw!important;padding-bottom:14vw!important}
+  .spec-c h3{font-size:5vw} .spec-c p{font-size:4.2vw} .spec-c .lat{font-size:3.6vw}
+  .nd b{font-size:5.2vw} .nd .k{font-size:3.6vw} .nd span{font-size:4.4vw}
+  .day{font-size:15vw}
+  .tbl td,.mtab td,.mtab th{font-size:3.8vw;letter-spacing:.01em}
+  .mtab td:last-child{font-size:6vw}
+  .fig-cap{font-size:3.6vw}
+  .fl{width:76vw} .fl-img{height:38vh} .fl h3{font-size:5.4vw} .fl .nt{font-size:4vw} .fl .no,.fl .fig{font-size:3.4vw}
+  .hz-foot span{font-size:3.4vw}
+  .frm input,.frm button{font-size:4.2vw;min-height:0;padding:4vw}
+  .frm .frm-note{font-size:3.4vw}
+  .stk span{font-size:3.6vw;padding-inline:2vw}
+  footer :where(span,a,h4,p){font-size:3.6vw}
+  .core{transform:scale(.8);transform-origin:left center}
+  /* ничто не держит собственную минимальную ширину — иначе кадр режет по буквам */
+  .wrap :where(div,section,article,p,span,b,a,table,td,th,h1,h2,h3,h4){min-width:0}
+  .mtab,.tbl{table-layout:fixed;width:100%}
+  .mtab td,.mtab th,.tbl td{overflow-wrap:anywhere}
+}
+
+/* ─── ПРОСМОТРЩИК, ИГНОРИРУЮЩИЙ VIEWPORT ───
+   некоторые встроенные просмотрщики файлов раскладывают страницу на 980–1024 px
+   и показывают её один к одному, обрезая по краю экрана. скрипт в конце head
+   ловит это, переписывает медиазапросы под реальную ширину экрана и включает
+   класс fm — здесь содержимое прижимается к этой ширине, а не к вьюпорту */
+html.fm{overflow-x:hidden;background:#F0EADC}
+html.fm body{width:var(--fmw);margin:0;overflow-x:hidden}
+html.fm nav,html.fm #load{right:auto;width:var(--fmw)}
+
+</style>
+<!-- tqc:css --><style id="tqc-css">
+.tqc-bar{position:fixed;top:0;left:0;right:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:14px;padding:7px 14px;background:rgba(10,8,6,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);font:500 12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none}
+.tqc-bar p{margin:0}
+.tqc-bar b{color:#fff;font-weight:600}
+.tqc-bar a{flex:none;color:#fff;text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.24);font:inherit;transition:background .2s}
+.tqc-bar a:hover{background:rgba(255,255,255,.1)}
+@media(max-width:640px){.tqc-bar{justify-content:space-between;font-size:11px;padding:6px 10px;text-align:left}}
+.tqc-end{position:relative;z-index:5;display:block;padding:clamp(56px,9vw,120px) 20px;background:#0b0907;color:#fff;text-align:center;font-family:inherit}
+.tqc-end .tqc-in{max-width:760px;margin:0 auto}
+.tqc-end h2{margin:0;font-family:inherit;font-weight:600;font-size:clamp(30px,4.4vw,58px);line-height:1.06;letter-spacing:-.02em;color:#fff;text-transform:none}
+.tqc-end p{margin:18px auto 0;max-width:46ch;font-size:clamp(15px,1.3vw,18px);line-height:1.55;color:rgba(255,255,255,.7);text-transform:none;letter-spacing:0}
+.tqc-btn{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:15px 26px;border-radius:999px;background:#fff;color:#111!important;text-decoration:none;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;transition:transform .25s,box-shadow .25s}
+.tqc-btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(255,255,255,.4)}
+</style><!-- /tqc -->
+<!-- tqc:seo --><title>Undergrove · Beverage brand concept by Torque Studio</title>
+<meta name="description" content="Undergrove: a beverage brand concept by Torque Studio, a design subscription studio in Barcelona. A soda that explains itself. Fictional brand, real design work: art direction · brand website · campaign posts · brand deck.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://torquestudio.es/undergrove.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Torque Studio"><meta property="og:title" content="Undergrove · Beverage brand concept by Torque Studio"><meta property="og:description" content="Undergrove: a beverage brand concept by Torque Studio, a design subscription studio in Barcelona. A soda that explains itself. Fictional brand, real design work: art direction · brand website · campaign posts · brand deck."><meta property="og:url" content="https://torquestudio.es/undergrove.html"><meta property="og:image" content="https://torquestudio.es/og-work-beverage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Undergrove · Beverage brand concept by Torque Studio"><meta name="twitter:description" content="Undergrove: a beverage brand concept by Torque Studio, a design subscription studio in Barcelona. A soda that explains itself. Fictional brand, real design work: art direction · brand website · campaign posts · brand deck."><meta name="twitter:image" content="https://torquestudio.es/og-work-beverage.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CreativeWork", "@id": "https://torquestudio.es/undergrove.html#work", "name": "Undergrove — Beverage brand concept", "url": "https://torquestudio.es/undergrove.html", "image": "https://torquestudio.es/og-work-beverage.jpg", "description": "Undergrove: a beverage brand concept by Torque Studio, a design subscription studio in Barcelona. A soda that explains itself. Fictional brand, real design work: art direction · brand website · campaign posts · brand deck.", "genre": "Brand concept", "keywords": "Art direction, Brand website, Campaign posts, Brand deck", "creator": {"@type": "Organization", "@id": "https://torquestudio.es/#org", "name": "Torque Studio", "url": "https://torquestudio.es/"}, "isPartOf": {"@id": "https://torquestudio.es/#website"}, "inLanguage": "en"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Torque Studio", "item": "https://torquestudio.es/"}, {"@type": "ListItem", "position": 2, "name": "Work", "item": "https://torquestudio.es/#work"}, {"@type": "ListItem", "position": 3, "name": "Beverage", "item": "https://torquestudio.es/undergrove.html"}]}]}</script><!-- /tqc -->
+<!-- tqc:mob --><style id="tqc-mob">@media(max-width:880px){.tqc-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,8,6,.96)!important}}</style><!-- /tqc -->
+</head>
+<body>
+
+
+<script>
+(function(){
+  try{
+    var d = document.documentElement;
+    var dw = d.clientWidth || 0;
+    var sw = (window.screen && screen.width) || 0;
+    if (!dw || !sw) return;
+    if (sw > 820) return;                        /* это не телефон и не планшет */
+    if (dw <= sw * 1.25) return;                 /* вьюпорт честный — не трогаем */
+    var W = Math.max(320, Math.min(Math.round(sw), 820));
+    window.__VW = W;
+    d.style.setProperty('--fmw', W + 'px');
+    d.classList.add('fm');
+    var fix = function(t){
+      return t.replace(/\(\s*(max|min)-width\s*:\s*([\d.]+)px\s*\)/g, function(m, k, v){
+        v = parseFloat(v);
+        var ok = (k === 'max') ? (W <= v) : (W >= v);
+        return ok ? '(min-width:0px)' : '(max-width:0px)';
+      });
+    };
+    /* vw считается от вьюпорта, а он врёт — пересчитываем в пиксели от реальной ширины */
+    var U = W / 100;
+    var toPx = function(v){
+      return v.replace(/(-?[\d.]+)vw\b/g, function(m, n){ return (parseFloat(n) * U).toFixed(3) + 'px'; });
+    };
+    var walk = function(rules){
+      for (var j = 0; j < rules.length; j++){
+        var r = rules[j];
+        if (r.type === 1 && r.style){
+          for (var k = r.style.length - 1; k >= 0; k--){
+            var prop = r.style[k], val = r.style.getPropertyValue(prop);
+            if (val.length > 400 || val.indexOf('url(') > -1) continue;
+            if (!/[\d.]vw\b/.test(val)) continue;
+            try { r.style.setProperty(prop, toPx(val), r.style.getPropertyPriority(prop)); } catch(e){}
+          }
+        } else if (r.type === 4){
+          if (/-width\s*:/.test(r.media.mediaText)){
+            try { r.media.mediaText = fix(r.media.mediaText); } catch(e){}
+          }
+          if (r.cssRules) walk(r.cssRules);
+        }
+      }
+    };
+    for (var i = 0; i < document.styleSheets.length; i++){
+      var sh = document.styleSheets[i], rules;
+      try { rules = sh.cssRules; } catch(e){ continue; }
+      if (rules) walk(rules);
+    }
+  } catch(e){}
+})();
+</script>
+
+
+
+<nav id="nav"><div class="wrap nv">
+  <a class="nv-l" href="#surface">Undergrove</a>
+  <div class="nv-m">
+    <a class="nv-a" href="#topsoil">Constituents</a>
+    <a class="nv-a" href="#roots">The root zone</a>
+    <a class="nv-a" href="#flavors">The five</a>
+  </div>
+  <a class="nv-c" href="#cta"><span>Find a stockist</span></a>
+</div></nav>
+
+<div class="core" id="core" aria-hidden="true">
+  <div class="core-l" id="corelab">Surface</div>
+  <div class="core-tube"><div class="core-fill" id="corefill"></div><div class="core-mark" id="coremark"></div></div>
+  <div class="core-n" id="corenum">0 m</div>
+</div>
+
+<main id="main">
+<div class="world" id="world">
+<div class="stage" id="stage">
+
+<!-- ═══════ PLATE I — SURFACE ═══════ -->
+<section id="surface" style="--edge:url(pmedia/986315e58012.webp);--edgec:url(pmedia/27705a56a2bf.webp)" class="plate" data-depth="0" data-label="Surface">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="fibre" aria-hidden="true"></div>
+  <div class="wrap hero-shell">
+    <div class="hero-grid rv in" id="heroGrid">
+      <div class="hero-l">
+        <span class="hero-eye">Botanical soda &nbsp;·&nbsp; Ebro valley</span>
+        <h1 class="hero-h">
+          <span class="wl"><i>Nine grams</i></span>
+          <span class="wl"><i>of fibre.</i></span>
+          <span class="wl it"><i>Three of sugar.</i></span>
+        </h1>
+        <p class="deck hero-d">Nine whole roots, barks and flowers, fermented twenty-one days in the dark. No cane sugar, no isolates, no flavour powder. The bitterness is the plant, and the fibre comes with it.</p>
+        <div class="hero-act">
+          <a class="btnp" href="#flavors">See the five</a>
+          <a class="lnk" href="#roots">How it is made <b>&rarr;</b></a>
+        </div>
+      </div>
+      <div class="hero-r">
+        <div class="hero-stage">
+          <video class="hero-vid" id="heroVid" playsinline muted autoplay preload="auto"
+                 poster="pmedia/25d00f762c3d.webp"
+                 aria-label="A hand sketches an Undergrove can in pencil; the drawing becomes the real 355 ml can, Sarsaparilla and Birch">
+            <source src="pmedia/7f08ebf37fdd.webm" type="video/webm">
+          </video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tick"><div class="tick-in" id="tick"></div></div>
+
+<!-- ═══════ PLATE II — TOPSOIL ═══════ -->
+<section id="topsoil" style="--edge:url(pmedia/403ab8f09589.webp);--edgec:url(pmedia/9d7d9488d74d.webp)" class="plate plate-pad" data-depth="1" data-label="Topsoil">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="fibre" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="runhead">
+      <span>Plate&nbsp;II &nbsp;·&nbsp; the topsoil &nbsp;·&nbsp; −1&nbsp;m</span>
+    </div>
+    <div class="lede rv">
+      <h2 class="h-plate">Nine things go in.<br><em>None of them are syrup.</em></h2>
+      <p class="deck">We buy whole roots and dried barks from three farms inside nine kilometres of the cellar, and mill them the week they arrive. What you taste is the plant itself, not a factory's copy of it. Three of the nine are drawn below.</p>
+    </div>
+    <div class="spec">
+      <article class="spec-c rv" data-d="1">
+        <span class="mono-sm n">Fig. 2</span>
+        <div class="spec-fig eng" style="--eng:url(pmedia/215fc8bffdc2.webp)"></div>
+        <h3>Chicory root</h3><div class="lat">Cichorium intybus</div>
+        <p>Roasted dark for the cola note and for the fibre. The bitterness is deliberate: it is what stops a soda from tasting like a dessert.</p>
+      </article>
+      <article class="spec-c rv" data-d="2">
+        <span class="mono-sm n">Fig. 3</span>
+        <div class="spec-fig eng" style="--eng:url(pmedia/7e15c2ed2397.webp)"></div>
+        <h3>Sweet birch bark</h3><div class="lat">Betula lenta</div>
+        <p>Steam-drawn, never distilled down to an oil. It carries the wintergreen lift that makes the first sip read cold even at room temperature.</p>
+      </article>
+      <article class="spec-c rv" data-d="3">
+        <span class="mono-sm n">Fig. 4</span>
+        <div class="spec-fig eng" style="--eng:url(pmedia/59bf966f5293.webp)"></div>
+        <h3>Hibiscus calyx</h3><div class="lat">Hibiscus sabdariffa</div>
+        <p>Cold-steeped so it stays red instead of turning brown. It carries all of the acidity in three of the five. No citric acid is added.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ PLATE III — THE ROOT ZONE ═══════ -->
+<section id="roots" style="--edge:url(pmedia/d325c1c4cc5d.webp);--edgec:url(pmedia/ee191464ba49.webp)" class="plate" data-depth="9" data-label="Root zone">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="fibre" aria-hidden="true"></div>
+      <div class="wrap roots-grid">
+        <div class="runhead" style="border-bottom:0;padding-bottom:0">
+          <span>Plate&nbsp;III &nbsp;·&nbsp; the root zone &nbsp;·&nbsp; −9&nbsp;m</span>
+        </div>
+        <div class="roots-cop">
+          <h2 class="h-plate">A root does not<br><em>hurry.</em></h2>
+        </div>
+        <div class="nd-col lft">
+          <div class="nd" data-at=".12"><span class="k">01</span><b>Inulin, intact</b><span>Drawn out below 60 °C and blended in after the cellar, so the chain reaches you whole, as fibre, not as sugar.</span></div>
+          <div class="nd" data-at=".56"><span class="k">03</span><b>No isolate powders</b><span>If it cannot be brewed out of a plant, it does not enter the tank. Nine plants on the label. Nothing else.</span></div>
+        </div>
+        <div class="figw figw-roots">
+          <div class="roots-fig eng eng-base" id="rootsFig" style="--eng:url(pmedia/7b05794e9d5d.webp)"></div>
+          <canvas class="fig-cv" data-fig="roots" data-ink="#7A3517" aria-hidden="true"></canvas>
+          <img class="fig-src" loading="lazy" decoding="async" src="pmedia/ed33db99d0b1.webp" alt="" aria-hidden="true" decoding="async">
+        </div>
+        <div class="nd-col rgt">
+          <div class="nd" data-at=".34"><span class="k">02</span><b>Nine grams of fibre</b><span>Per 355 ml, near a third of what most people manage in a day.</span></div>
+          <div class="nd" data-at=".78"><span class="k">04</span><b>Two to four grams of sugar</b><span>Whatever the roots bring with them, a tenth of what a regular cola pours in. No sugar is added at the end.</span></div>
+        </div>
+      </div>
+</section>
+
+<!-- ═══════ PLATE IV — FERMENTATION ═══════ -->
+<section id="cellar" style="--edge:url(pmedia/2cc7d38a275f.webp);--edgec:url(pmedia/9b0d23895d8b.webp)" class="plate" data-depth="18" data-label="Cellar">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="fibre" aria-hidden="true"></div>
+      <div class="cellar-in wrap">
+        <div class="figw figw-crocks">
+          <div class="cellar-fig eng eng-base" id="cellarFig" style="--eng:url(pmedia/1d3cf1d53f63.webp)"></div>
+          <canvas class="fig-cv" data-fig="crocks" data-ink="#EBDCBE" aria-hidden="true"></canvas>
+          <img class="fig-src" loading="lazy" decoding="async" src="pmedia/236f660f048f.webp" alt="" aria-hidden="true" decoding="async">
+          <div class="crock-lvl" aria-hidden="true"><div class="crock-fill" id="crockFill"></div></div>
+          <canvas class="crock-bub" id="crockBub" aria-hidden="true"></canvas>
+        </div>
+        <div>
+          <span class="mono-sm" style="opacity:.55">Plate&nbsp;IV &nbsp;·&nbsp; the cellar &nbsp;·&nbsp; −18&nbsp;m</span>
+          <h2 class="h-plate" style="margin-top:18px">Twenty-one days<br><em>in the dark.</em></h2>
+          <p class="deck" style="margin-top:20px;max-width:34ch">That is how long a lactic culture needs to eat the sugar down from eleven grams a litre to under three. It returns acid and carbon dioxide, never alcohol.</p>
+          <div class="day" style="margin-top:clamp(18px,3.4vh,34px)"><span id="gday">01</span><sup>/ 21</sup></div>
+          <table class="tbl"><tbody>
+            <tr><td>Stage</td><td id="gstage">Lactic culture pitched</td></tr>
+            <tr><td>Cellar temperature</td><td id="gtemp">19.0 °C</td></tr>
+            <tr><td>Residual sugar</td><td id="gsug">11.0 g/l</td></tr>
+            <tr><td>Alcohol</td><td>under 0.5&nbsp;% ABV</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+</section>
+
+<!-- ═══════ PLATE V — THE AQUIFER ═══════ -->
+<section id="aquifer" style="--edge:url(pmedia/f482aece0b25.webp);--edgec:url(pmedia/3e96cbff6eec.webp)" class="plate plate-pad" data-depth="31" data-label="Aquifer">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="fibre" aria-hidden="true"></div>
+  <canvas id="aqcv"></canvas>
+  <div class="wrap" style="position:relative;z-index:3">
+    <div class="runhead">
+      <span>Plate&nbsp;V &nbsp;·&nbsp; the aquifer &nbsp;·&nbsp; −31&nbsp;m</span>
+    </div>
+    <div class="lede rv">
+      <h2 class="h-plate">The water was<br><em>here first.</em></h2>
+      <p class="deck">Drawn from a confined limestone aquifer beneath the plain: rain that fell long before the town above it was built. We filter out the particles and change nothing else. Every number in the table below is the one the rock put there.</p>
+    </div>
+    <div class="figw figw-aq rv" data-d="1">
+      <div class="aq-fig eng eng-base" style="--eng:url(pmedia/48eb54bd7056.webp)" role="img" aria-label="A limestone cavern, drawn in section"></div>
+      <canvas class="fig-cv" data-fig="cavern" data-ink="#CBDFE2" aria-hidden="true"></canvas>
+      <img class="fig-src" loading="lazy" decoding="async" src="pmedia/87472ace5b14.webp" alt="" aria-hidden="true" decoding="async">
+    </div>
+    <p class="fig-cap rv" data-d="2">Fig.&nbsp;5 &nbsp;·&nbsp; the confined aquifer, in section</p>
+    <table class="mtab rv" data-d="2"><thead><tr>
+      <th>Analysis at source</th><th style="text-align:right">Value</th>
+    </tr></thead><tbody>
+      <tr><td>Bicarbonate</td><td><span data-count="214">0</span><em>mg/l</em></td></tr>
+      <tr><td>Calcium</td><td><span data-count="58">0</span><em>mg/l</em></td></tr>
+      <tr><td>Reaction</td><td><span data-count="7.4" data-dec="1">0</span><em>pH</em></td></tr>
+      <tr><td>Depth of draw</td><td><span data-count="42">0</span><em>metres</em></td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ═══════ PLATE VI — THE RISE ═══════ -->
+<section id="flavors" style="--edge:url(pmedia/2202a2bdbfc6.webp);--edgec:url(pmedia/59e318148ee6.webp)" class="plate" data-depth="42" data-label="The rise">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="fibre" aria-hidden="true"></div>
+  <div class="hz">
+      <div class="hz-head wrap">
+        <div class="runhead" style="border-bottom:0;padding-bottom:0">
+          <span>Plate&nbsp;VI &nbsp;·&nbsp; coming back up</span>
+        </div>
+        <h2 class="h-plate" style="margin-top:20px">Five ways out<br><em>of the ground.</em></h2>
+      </div>
+      <div class="hz-track" id="hzTrack">
+        <article class="fl" data-pg="#E3DDCB" data-ik="#2B3A30"><span class="no">No. 01</span><img class="fl-img" src="pmedia/1ddd49af7848.webp" alt="Sarsaparilla and Birch" loading="lazy" width="308" height="800"><span class="fl-plinth"></span><h3>Sarsaparilla &amp; Birch</h3><div class="nt">root beer, grown up</div><div class="fig"><span>3 g sugar</span><span>9 g fibre</span></div></article>
+        <article class="fl" data-pg="#E5E3CE" data-ik="#46523A"><span class="no">No. 02</span><img class="fl-img" src="pmedia/d5335c2c5f17.webp" alt="Elderflower and Sorrel" loading="lazy" width="308" height="800"><span class="fl-plinth"></span><h3>Elderflower &amp; Sorrel</h3><div class="nt">hedgerow, cut grass, lemon</div><div class="fig"><span>2 g sugar</span><span>9 g fibre</span></div></article>
+        <article class="fl" data-pg="#EEDCD2" data-ik="#7C3129"><span class="no">No. 03</span><img class="fl-img" src="pmedia/846d8fbd35f0.webp" alt="Hibiscus and Ginger" loading="lazy" width="308" height="800"><span class="fl-plinth"></span><h3>Hibiscus &amp; Ginger</h3><div class="nt">sharp, red, faintly hot</div><div class="fig"><span>4 g sugar</span><span>9 g fibre</span></div></article>
+        <article class="fl" data-pg="#E2DBCC" data-ik="#2A2521"><span class="no">No. 04</span><img class="fl-img" src="pmedia/2b9de888da3f.webp" alt="Chicory and Cocoa Root" loading="lazy" width="308" height="800"><span class="fl-plinth"></span><h3>Chicory &amp; Cocoa Root</h3><div class="nt">dark, dry, almost coffee</div><div class="fig"><span>2 g sugar</span><span>10 g fibre</span></div></article>
+        <article class="fl" data-pg="#DCE4E6" data-ik="#2A4150"><span class="no">No. 05</span><img class="fl-img" src="pmedia/656b9215043c.webp" alt="Juniper and Meadowsweet" loading="lazy" width="308" height="800"><span class="fl-plinth"></span><h3>Juniper &amp; Meadowsweet</h3><div class="nt">pine needles over cold stone</div><div class="fig"><span>3 g sugar</span><span>9 g fibre</span></div></article>
+      </div>
+      <div class="hz-foot wrap">
+        <span class="mono-sm" id="hzNo">01 / 05</span>
+        <span class="hz-bar"><i id="hzProg"></i></span>
+        <span class="mono-sm">Drag or scroll</span>
+      </div>
+  </div>
+</section>
+
+<!-- ═══════ COLOPHON ═══════ -->
+<section id="cta" class="plate plate-pad" data-depth="0" data-label="Surface">
+  <div class="sheet-tex" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="runhead">
+      <span>Colophon &nbsp;·&nbsp; back at the surface &nbsp;·&nbsp; 0&nbsp;m</span>
+    </div>
+    <div class="cta-stack">
+      <h2 class="cta-h rv">Come up<br><em>for air.</em></h2>
+      <div class="rv" data-d="1">
+        <p class="deck">Twelve cans, mixed or matched, delivered. Or leave a postcode and we will name the nearest shelf that already stocks it.</p>
+        <form class="frm" id="frm" novalidate>
+          <input type="text" id="pc" placeholder="Postcode" aria-label="Postcode" autocomplete="postal-code">
+          <button type="submit" id="frmb">Find my shop</button>
+          <span class="frm-note">Used once, to find your shop. No list, no follow-up.</span>
+        </form>
+        <div class="stk"><span class="stk-k">On the shelf at</span>
+          <span>Colmado Verd</span><span>La Despensa Nova</span><span>Botiga del Riu</span><span>Mercat de l’Ebre</span><span>Forn Pla</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+</div>
+</main>
+<!-- tqc:end --><section class="tqc-end" aria-label="Torque Studio"><div class="tqc-in"><h2>Want this level of design every month?</h2><p>This is a concept we built from scratch. We do the same for real brands – on one monthly subscription.</p><a class="tqc-btn" href="/#contact" target="_top" data-torque-back onclick="try{window.top.location.href=this.href;return false}catch(e){}">Book a discovery call <span aria-hidden="true">→</span></a></div></section><!-- /tqc -->
+<footer>
+  <div class="wrap">
+    <div class="f-g">
+      <div>
+        <div class="nv-l" style="font-size:16px">Undergrove</div>
+        <p style="font-size:14px;opacity:.5;line-height:1.6;max-width:30ch;margin-top:12px">Botanical soda from the Ebro valley. Roots, barks, bitter flowers, and water that waited a long time.</p>
+      </div>
+      <div><h4>Drink</h4><a href="#flavors">All five</a><a href="#flavors">Mixed case</a><a href="#cta">Stockists</a></div>
+      <div><h4>Know</h4><a href="#topsoil">Constituents</a><a href="#roots">The fibre</a><a href="#cellar">Fermentation</a><a href="#aquifer">The water</a></div>
+      <div><h4>Elsewhere</h4><a>Instagram</a><a>The journal</a><a>Wholesale</a></div>
+    </div>
+    <div class="f-b"><span>© 2026 Undergrove Beverage Co. · a fictional brand, built as a design exercise</span><span>Barcelona · Ebro valley</span></div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://undergrove.com/#org",
+   "name": "Undergrove",
+   "url": "https://undergrove.com",
+   "foundingDate": "2019",
+   "description": "Nine whole roots, barks and flowers, fermented twenty-one days in the dark. No cane sugar, no isolates, no flavour powder. The bitterness is the plant, and the fibre comes with it.",
+   "brand": {
+    "@type": "Brand",
+    "name": "Undergrove"
+   },
+   "areaServed": "Ebro Valley",
+   "makesOffer": {
+    "@type": "Offer",
+    "itemOffered": {
+     "@type": "Product",
+     "name": "Undergrove botanical soda"
+    }
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://undergrove.com/#site",
+   "url": "https://undergrove.com",
+   "name": "Undergrove",
+   "publisher": {
+    "@id": "https://undergrove.com/#org"
+   },
+   "inLanguage": "en"
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://undergrove.com/#page",
+   "url": "https://undergrove.com",
+   "name": "Undergrove Botanical Soda",
+   "isPartOf": {
+    "@id": "https://undergrove.com/#site"
+   },
+   "about": {
+    "@id": "https://undergrove.com/#org"
+   },
+   "description": "Nine whole roots, barks and flowers, fermented twenty-one days in the dark. No cane sugar, no isolates, no flavour powder. The bitterness is the plant, and the fibre comes with it.",
+   "primaryImageOfPage": {
+    "@type": "ImageObject",
+    "url": "https://undergrove.com/og.jpg"
+   }
+  },
+  {
+   "@type": "ItemList",
+   "@id": "https://undergrove.com/#five",
+   "name": "Five ways out of the ground",
+   "numberOfItems": 5,
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "item": {
+      "@type": "Product",
+      "@id": "https://undergrove.com/#can0",
+      "name": "Undergrove Sarsaparilla & Birch",
+      "description": "root beer, grown up",
+      "brand": {
+       "@type": "Brand",
+       "name": "Undergrove"
+      },
+      "image": "https://undergrove.com/img/can0.webp",
+      "category": "Botanical soda",
+      "manufacturer": {
+       "@id": "https://undergrove.com/#org"
+      },
+      "additionalProperty": [
+       {
+        "@type": "PropertyValue",
+        "name": "Sugar per 355 ml",
+        "value": "3 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Prebiotic fibre per 355 ml",
+        "value": "9 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Volume",
+        "value": "355 ml"
+       }
+      ]
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "item": {
+      "@type": "Product",
+      "@id": "https://undergrove.com/#can1",
+      "name": "Undergrove Elderflower & Sorrel",
+      "description": "hedgerow, cut grass, lemon",
+      "brand": {
+       "@type": "Brand",
+       "name": "Undergrove"
+      },
+      "image": "https://undergrove.com/img/can1.webp",
+      "category": "Botanical soda",
+      "manufacturer": {
+       "@id": "https://undergrove.com/#org"
+      },
+      "additionalProperty": [
+       {
+        "@type": "PropertyValue",
+        "name": "Sugar per 355 ml",
+        "value": "2 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Prebiotic fibre per 355 ml",
+        "value": "9 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Volume",
+        "value": "355 ml"
+       }
+      ]
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "item": {
+      "@type": "Product",
+      "@id": "https://undergrove.com/#can2",
+      "name": "Undergrove Hibiscus & Ginger",
+      "description": "sharp, red, faintly hot",
+      "brand": {
+       "@type": "Brand",
+       "name": "Undergrove"
+      },
+      "image": "https://undergrove.com/img/can2.webp",
+      "category": "Botanical soda",
+      "manufacturer": {
+       "@id": "https://undergrove.com/#org"
+      },
+      "additionalProperty": [
+       {
+        "@type": "PropertyValue",
+        "name": "Sugar per 355 ml",
+        "value": "4 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Prebiotic fibre per 355 ml",
+        "value": "9 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Volume",
+        "value": "355 ml"
+       }
+      ]
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "item": {
+      "@type": "Product",
+      "@id": "https://undergrove.com/#can3",
+      "name": "Undergrove Chicory & Cocoa Root",
+      "description": "dark, dry, almost coffee",
+      "brand": {
+       "@type": "Brand",
+       "name": "Undergrove"
+      },
+      "image": "https://undergrove.com/img/can3.webp",
+      "category": "Botanical soda",
+      "manufacturer": {
+       "@id": "https://undergrove.com/#org"
+      },
+      "additionalProperty": [
+       {
+        "@type": "PropertyValue",
+        "name": "Sugar per 355 ml",
+        "value": "2 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Prebiotic fibre per 355 ml",
+        "value": "10 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Volume",
+        "value": "355 ml"
+       }
+      ]
+     }
+    },
+    {
+     "@type": "ListItem",
+     "position": 5,
+     "item": {
+      "@type": "Product",
+      "@id": "https://undergrove.com/#can4",
+      "name": "Undergrove Juniper & Meadowsweet",
+      "description": "pine needles over cold stone",
+      "brand": {
+       "@type": "Brand",
+       "name": "Undergrove"
+      },
+      "image": "https://undergrove.com/img/can4.webp",
+      "category": "Botanical soda",
+      "manufacturer": {
+       "@id": "https://undergrove.com/#org"
+      },
+      "additionalProperty": [
+       {
+        "@type": "PropertyValue",
+        "name": "Sugar per 355 ml",
+        "value": "3 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Prebiotic fibre per 355 ml",
+        "value": "9 g"
+       },
+       {
+        "@type": "PropertyValue",
+        "name": "Volume",
+        "value": "355 ml"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<script>
+(function(){
+"use strict";
+var VW=function(){return window.__VW||innerWidth;};
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var clamp=function(v,a,b){return v<a?a:v>b?b:v};
+var lerp=function(a,b,t){return a+(b-a)*t};
+
+/* ── PAGE INKS (one ink per stratum) ── */
+var PAGES=[
+ {id:'surface', pg:'#F0EADC', ik:'#26332B'},
+ {id:'topsoil', pg:'#E9E0CC', ik:'#5C3D1E'},
+ {id:'roots',   pg:'#DCCBAB', ik:'#7A3517'},
+ {id:'cellar',  pg:'#40301F', ik:'#EBDCBE'},
+ {id:'aquifer', pg:'#152F3C', ik:'#CBDFE2'},
+ {id:'flavors', pg:'#E3DDCB', ik:'#2B3A30'},
+ {id:'cta',     pg:'#26332B', ik:'#EFE9DC'}
+];
+
+/* страница открывается сразу — заставок нет */
+(function(){ var c=$('#core'); if(c) c.classList.add('on');
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',kick); else kick(); })();
+
+/* ── TICKER ── */
+(function(){
+  var items=['No cane sugar','Nine grams of prebiotic fibre','Whole roots, milled on site',
+             'Twenty-one days of fermentation','Aquifer water, forty-two metres down',
+             'Bitter on purpose','Three farms within nine kilometres'];
+  var run=items.join('&nbsp;&nbsp;·&nbsp;&nbsp;')+'&nbsp;&nbsp;·&nbsp;&nbsp;';
+  $('#tick').innerHTML='<b>'+run+'</b><b>'+run+'</b>';
+})();
+
+/* ── CORE SAMPLE STRATA ── */
+(function(){
+  var f=$('#corefill'); if(!f) return;
+  var bands=[[0,8,'#4A5C4A'],[8,17,'#7A5A32'],[17,30,'#8A5A34'],[30,42,'#6B4526'],
+             [42,56,'#4A3524'],[56,70,'#2E2418'],[70,86,'#16303F'],[86,100,'#0E2029']];
+  f.innerHTML=bands.map(function(b){
+    return '<span class="core-band" style="top:'+b[0]+'%;height:'+(b[1]-b[0])+'%;background:'+b[2]+';opacity:.85"></span>';
+  }).join('')+'<span class="core-band" style="inset:0;opacity:.30;background:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 1px,transparent 1px 6px)"></span>';
+})();
+
+/* ── FLAVOURS ── */
+/* пять вкусов лежат в разметке — краулеру и без JS видно всё */
+var FL=(function(){
+  var out=[];
+  $$('#hzTrack .fl').forEach(function(el){
+    out.push({el:el,pg:el.dataset.pg,ik:el.dataset.ik});
+  });
+  return out;
+})();
+
+/* ── AQUIFER BUBBLES ── */
+(function(){
+  var cv=$('#aqcv'); if(!cv||RM) return;
+  var ctx=cv.getContext('2d'),W=0,H=0,d=[],dpr=Math.min(devicePixelRatio||1,2),vis=false;
+  function size(){var r=cv.getBoundingClientRect();W=r.width;H=r.height;
+    cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    d=[];var n=Math.round(W*H/30000);
+    for(var i=0;i<n;i++)d.push({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()*3.4,
+      v:.12+Math.random()*.45,a:.14+Math.random()*.34,w:Math.random()*6.28});}
+  function fr(){
+    if(vis){ctx.clearRect(0,0,W,H);
+      for(var i=0;i<d.length;i++){var o=d[i];o.y-=o.v;o.w+=.01;
+        if(o.y<-8){o.y=H+8;o.x=Math.random()*W}
+        ctx.beginPath();ctx.arc(o.x+Math.sin(o.w)*6,o.y,o.r,0,6.283);
+        ctx.strokeStyle='rgba(203,223,226,'+o.a+')';ctx.lineWidth=.9;ctx.stroke();}}
+    requestAnimationFrame(fr);}
+  /* the canvas covers a tall section: sizing it (and starting the loop) waits until it comes near, not at page load */
+  var started=false;
+  new IntersectionObserver(function(e){vis=e[0].isIntersecting; if(vis&&!started){started=true; size(); fr();}},{rootMargin:'400px'}).observe(cv);
+  addEventListener('resize',function(){ if(started) size(); });
+})();
+
+/* ── КРАСКА В ТИСНЕНИИ ──
+   оборачиваем текст в строчный span и маскируем его: у блока фактура
+   срезала бы выносные по границе бокса */
+(function(){
+  var SEL='.h-plate,.hero-h,.day,.spec-c h3,.fl h3,.lede .deck';
+  function wrap(el){
+    var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null),n,list=[];
+    while((n=w.nextNode())) if(n.nodeValue&&n.nodeValue.trim()) list.push(n);
+    list.forEach(function(t){
+      if(t.parentNode.classList&&t.parentNode.classList.contains('inkspan')) return;
+      var s=document.createElement('span'); s.className='inkspan';
+      t.parentNode.replaceChild(s,t); s.appendChild(t);
+    });
+  }
+  $$(SEL).forEach(wrap);
+})();
+
+/* ── ФИГУРЫ, КОТОРЫЕ РИСУЮТ СЕБЯ САМИ ── */
+/* карта времени: RGB — когда штрих лёг, A — плотность чернил.
+   рисуем на холсте, момент берём прямо из скролла — сколько прокрутил, столько и нарисовано */
+(function(){
+  $$('.figw').forEach(function(w){
+    var cv=$('.fig-cv',w), im=$('.fig-src',w); if(!cv||!im) return;
+    if(RM) return;                        /* reduce motion — остаётся статичная гравюра */
+    var hx=cv.dataset.ink||'#000';
+    var R=parseInt(hx.substr(1,2),16),G=parseInt(hx.substr(3,2),16),B=parseInt(hx.substr(5,2),16);
+    var T=null,L=null,A=null,N=0,CW=0,CH=0,ctx=null,id=null,out=null,last=-99,
+        RAMP=13,LP=0.58,WS=0.50;
+    function build(){
+      var sw=im.naturalWidth,sh=im.naturalHeight; if(!sw) return;
+      var k=Math.min(1,460/sw);
+      CW=Math.max(1,Math.round(sw*k)); CH=Math.max(1,Math.round(sh*k));
+      var oc=document.createElement('canvas'); oc.width=CW; oc.height=CH;
+      var oc2=oc.getContext('2d',{willReadFrequently:true});
+      oc2.drawImage(im,0,0,CW,CH);
+      var d;
+      try{ d=oc2.getImageData(0,0,CW,CH).data; }catch(e){ return; }
+      N=CW*CH; T=new Uint8Array(N); L=new Uint8Array(N); A=new Uint8Array(N);
+      for(var i=0,j=0;i<N;i++,j+=4){ T[i]=d[j]; L[i]=d[j+1]; A[i]=d[j+3]; }
+      cv.width=CW; cv.height=CH; ctx=cv.getContext('2d');
+      id=ctx.createImageData(CW,CH); out=id.data;
+      for(var q=0,p=0;q<N;q++,p+=4){ out[p]=R; out[p+1]=G; out[p+2]=B; }
+      w.classList.add('on'); w.__fig=draw; draw(w.__q||0);
+    }
+    /* сперва перо ведёт контур, потом на него ложится тон — как в наборе набело */
+    function draw(pr){
+      if(!ctx) return;
+      if(Math.abs(pr-last)<0.0025) return; last=pr;
+      var k=(pr<LP?pr/LP:1)*(255+RAMP);
+      var w=(pr-WS)/(1-WS); w=w<0?0:(w>1?1:w); w=w*w*(3-2*w);
+      for(var i=0,j=3;i<N;i++,j+=4){
+        var a=A[i], l=L[i];
+        var at=a?(a*w)|0:0;
+        if(l){
+          var t=(k-T[i])/RAMP;
+          var al=t<=0?0:(t>=1?l:(l*t)|0);
+          if(al>at) at=al;
+        }
+        out[j]=at;
+      }
+      ctx.putImageData(id,0,0);
+    }
+    w.__fig=function(p){ w.__q=p; };
+    if(im.complete&&im.naturalWidth) build(); else im.addEventListener('load',build,{once:true});
+  });
+})();
+function figDraw(p,pr){
+  if(RM||!p||!p.querySelectorAll) return;
+  var ws=p.querySelectorAll('.figw');
+  for(var i=0;i<ws.length;i++) if(ws[i].__fig) ws[i].__fig(pr);
+}
+
+/* ── ПУЗЫРЬКИ В СРЕДНЕМ БОЧОНКЕ — брожение видно ── */
+(function(){
+  var cv=$('#crockBub'); if(!cv||RM) return;
+  var ctx=cv.getContext('2d'),W=0,H=0,d=[],dpr=Math.min(devicePixelRatio||1,2),vis=false;
+  function size(){var r=cv.getBoundingClientRect(); if(!r.width||!r.height) return;
+    W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    d=[];var n=clamp(Math.round(W*H/2600),14,54);
+    for(var i=0;i<n;i++)d.push({x:.12*W+Math.random()*.76*W,y:Math.random()*H,
+      r:.6+Math.random()*2.1,v:.16+Math.random()*.5,a:.2+Math.random()*.45,w:Math.random()*6.28});}
+  function fr(){
+    if(vis&&W){ctx.clearRect(0,0,W,H);
+      for(var i=0;i<d.length;i++){var o=d[i];o.y-=o.v;o.w+=.028;
+        if(o.y<-4){o.y=H+4;o.x=.12*W+Math.random()*.76*W;}
+        var fade=o.y<H*0.14?clamp(o.y/(H*0.14),0,1):1;
+        ctx.beginPath();ctx.arc(o.x+Math.sin(o.w)*3.2,o.y,o.r,0,6.283);
+        ctx.strokeStyle='rgba(235,220,190,'+(o.a*fade)+')';ctx.lineWidth=.85;ctx.stroke();}}
+    requestAnimationFrame(fr);}
+  new IntersectionObserver(function(e){vis=e[0].isIntersecting},{rootMargin:'140px'}).observe(cv);
+  addEventListener('resize',size);size();setTimeout(size,300);fr();
+})();
+
+/* ── REVEALS ── */
+(function(){
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(!e.isIntersecting) return; var el=e.target;
+      el.classList.add('in'); io.unobserve(el);
+      $$('[data-count]',el).forEach(function(n){
+        var to=parseFloat(n.dataset.count),dec=+(n.dataset.dec||0),t0=performance.now(),D=1700;
+        (function tk(t){var p=clamp((t-t0)/D,0,1);p=1-Math.pow(1-p,3);
+          n.textContent=(to*p).toFixed(dec);if(p<1)requestAnimationFrame(tk);})(t0);});
+    });},{threshold:.14,rootMargin:'0px 0px -6% 0px'});
+  $$('.rv').forEach(function(el){io.observe(el)});
+  $$('.mtab').forEach(function(el){io.observe(el)});
+})();
+
+var heroScroll=0;
+
+/* ── HERO — ролик с рисованием банки, играет один раз и замирает ── */
+(function(){
+  var v=document.getElementById('heroVid'); if(!v) return;
+  var played=false;
+  function run(){ if(played) return; played=true;
+    var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function park(){ try{ v.removeAttribute('autoplay'); v.pause();
+    var d=v.duration; if(!isFinite(d)||d<=0) return;
+    v.currentTime=Math.max(0,d-0.06); v.classList.add('settled'); }catch(e){} }
+  if(calm){ if(v.readyState>=2) park(); else v.addEventListener('canplay',park,{once:true}); }
+  else if(v.readyState>=2) run(); else v.addEventListener('canplay',run,{once:true});
+  v.addEventListener('ended',function(){ v.classList.add('settled'); });
+  /* пересматривают — кликнули по сцене */
+  var st=v.parentNode;
+  if(st){ st.style.cursor='pointer';
+    st.addEventListener('click',function(){ v.classList.remove('settled');
+      v.currentTime=0; v.play().catch(function(){}); }); }
+})();
+
+/* ── SCROLL ENGINE ── */
+var nav=$('#nav'),coreEl=$('#core'),coreNum=$('#corenum'),coreLab=$('#corelab'),coreMark=$('#coremark'),
+    hzTrack=$('#hzTrack'),hzProg=$('#hzProg'),hzNo=$('#hzNo'),
+    crockFill=$('#crockFill'),gday=$('#gday'),gstage=$('#gstage'),gtemp=$('#gtemp'),gsug=$('#gsug'),
+    flSec=$('#flavors'),rootsFig=$('#rootsFig'),
+    navLinks=$$('.nv-a'),pars=$$('[data-par]'),nds=$$('.nd');
+var hzMax=0,secs=$$('main section[data-depth]'),ticking=false,curDepth=-1,curFl=-1;
+var STAGE=['Lactic culture pitched','Acidity climbing','Fermentation slowing','Bitters dropping out','Racked clear'];
+
+/* разворот ужимается под кадр, если не влезает — низ не должен обрезаться */
+/* реальная высота содержимого: scrollHeight врёт, когда внутри сетка с height:100% */
+var _rt=0,_rb=0;
+function realH(w){
+  var top=Infinity, bot=-Infinity;
+  var els=w.getElementsByTagName('*');
+  for(var i=0;i<els.length;i++){
+    var e=els[i];
+    if(e.offsetWidth===0&&e.offsetHeight===0) continue;
+    var ps=getComputedStyle(e).position;
+    if(ps==='absolute'||ps==='fixed') continue;   /* подложки и вылеты за край не в счёт */
+    var b=e.getBoundingClientRect();
+    if(b.height===0&&b.width===0) continue;
+    if(b.top<top) top=b.top;
+    if(b.bottom>bot) bot=b.bottom;
+  }
+  var r=w.getBoundingClientRect();
+  if(!(bot>top)){ top=r.top; bot=r.top+w.scrollHeight; }
+  _rt=top; _rb=bot;
+  var h=bot-top;
+  var wp=getComputedStyle(w).position;
+  if(wp!=='absolute'&&wp!=='fixed') h=Math.max(h,w.scrollHeight);
+  return h;
+}
+function fitPlates(){
+  if(!STACK){ $$('.stage>.plate').forEach(function(p){p.style.removeProperty('--fit')}); return; }
+  $$('.stage>.plate').forEach(function(p){
+    var w=p.querySelector(':scope > .wrap'); if(!w) return;
+    w.style.setProperty('--fit','1'); w.style.removeProperty('width');
+    if(p.id==='surface') return;
+    var cs=getComputedStyle(p);
+    var avail=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    var need=realH(w);
+    var k=(need>avail*0.99&&need>0)?Math.max(0.58,avail*0.99/need):1;
+    if(k<0.998) w.style.setProperty('--fit',k.toFixed(4));
+    /* ставим содержимое ровно посередине между линией отрыва и нижним полем */
+    w.style.setProperty('--fity','0px');
+    realH(w);
+    var pr=p.getBoundingClientRect();
+    var want=(pr.top+parseFloat(cs.paddingTop)+pr.bottom-parseFloat(cs.paddingBottom))/2;
+    var dy=want-(_rt+_rb)/2;
+    var top=pr.top+parseFloat(cs.paddingTop);
+    if(_rt+dy<top) dy=top-_rt;
+    if(Math.abs(dy)>1) w.style.setProperty('--fity',dy.toFixed(1)+'px');
+  });
+}
+function kick(){worldLayout();layout(); fitPlates(); if(window.__turnSize) window.__turnSize(); onScroll();}
+function layout(){
+  /* the headline block owns the top of the frame — the cans start under it, always */
+  var hzEl=document.querySelector('#flavors .hz'),hd=document.querySelector('#flavors .hz-head'),
+      ft=document.querySelector('#flavors .hz-foot');
+  /* на телефоне полка — обычная лента с горизонтальной прокруткой:
+     ни распорок, ни расчётной высоты банки она не требует */
+  if(VW()<=900){
+    if(hzEl){ hzEl.style.paddingTop=''; hzEl.style.paddingBottom=''; hzEl.style.removeProperty('--flh'); }
+    hzMax=0; return;
+  }
+  if(hzEl&&hd){
+    hzEl.style.paddingTop='0px'; hzEl.style.paddingBottom='0px';
+    var box=hzEl.clientHeight||innerHeight;
+    var gap=Math.max(30,Math.round(box*0.085));
+    var need=hd.offsetTop+hd.offsetHeight+gap;
+    var pb=(ft?(box-ft.offsetTop):0)+Math.round(gap*0.5);
+    var cards=$$('#flavors .fl');
+    if(cards.length){
+      /* сперва меряем подпись без картинки — тогда полка считается честно */
+      hzEl.style.setProperty('--flh','0px');
+      var txt=0; cards.forEach(function(a){ txt=Math.max(txt,a.offsetHeight); });
+        var free=box-need-pb;
+        var fh=Math.max(140,Math.min(560,free-txt-10));
+        hzEl.style.setProperty('--flh',fh+'px');
+        var rowH=0; cards.forEach(function(a){ rowH=Math.max(rowH,a.offsetHeight); });
+        var slack=free-rowH;
+        /* если полке всё равно тесно — отнимаем у верхнего поля, а не у подписей */
+        if(slack<0){ need=Math.max(hd.offsetTop+hd.offsetHeight+8,need+slack); slack=0; }
+        hzEl.style.paddingTop=(need+Math.round(slack/2))+'px';
+    } else {
+      hzEl.style.paddingTop=need+'px';
+    }
+    hzEl.style.paddingBottom=pb+'px';
+  }
+  if(hzTrack){hzMax=Math.max(0,hzTrack.scrollWidth-VW());}
+}
+function flatScroll(sy,vh){
+  var top=null;
+  for(var i=0;i<PAGES.length;i++){var e=document.getElementById(PAGES[i].id); if(!e) continue;
+    var r=e.getBoundingClientRect(); if(r.top<=60&&r.bottom>60){top=PAGES[i];break;}}
+  if(top&&coreEl) coreEl.style.setProperty('--nvk',top.ik);
+  nav.classList.toggle('stuck',sy>vh*0.4);
+  var ps=$$('.stage>.plate');
+  for(var j=0;j<ps.length;j++){var p=ps[j],r2=p.getBoundingClientRect();
+    if(r2.top<vh*0.85&&r2.bottom>0&&!p.__shown){p.__shown=1;
+      $$('.rv',p).forEach(function(el){el.classList.add('in')});
+      $$('[data-count]',p).forEach(function(n){
+        var to=parseFloat(n.dataset.count),dec=+(n.dataset.dec||0),t0=performance.now(),D=1500;
+        (function tk(t){var q=clamp((t-t0)/D,0,1);q=1-Math.pow(1-q,3);
+          n.textContent=(to*q).toFixed(dec);if(q<1)requestAnimationFrame(tk);})(t0);});
+      figDraw(p,1);
+      if(p.id==='roots'){nds.forEach(function(n){n.classList.add('on')});
+        if(rootsFig){rootsFig.style.setProperty('--rs','1');rootsFig.style.setProperty('--wp','106%');}}
+      if(p.id==='cellar'&&gday){gday.textContent='21';gstage.textContent=STAGE[STAGE.length-1];
+        gtemp.textContent='16.6 °C';gsug.textContent='2.8 g/l';
+        if(crockFill) crockFill.style.setProperty('--fillh','72%');}
+    }}
+  if(window.__turn) window.__turn(clamp(sy/vh,0,1));
+  if(coreMark){ var mt2=(clamp(sy/Math.max(1,document.documentElement.scrollHeight-vh),0,1)*100).toFixed(2)+'%';
+    if(coreMark.__t!==mt2){ coreMark.__t=mt2; coreMark.style.top=mt2; } }
+}
+
+/* на телефоне лента листается пальцем — счётчик и полоса идут за ней */
+(function(){
+  var t=document.getElementById('hzTrack');
+  if(!t) return;
+  var pr=document.getElementById('hzProg'), no=document.getElementById('hzNo'), last=-1;
+  function upd(){
+    if(VW()>900) return;
+    var max=t.scrollWidth-t.clientWidth;
+    var pf=max>0?Math.min(1,Math.max(0,t.scrollLeft/max)):0;
+    if(pr) pr.style.transform='scaleX('+pf.toFixed(4)+')';
+    var n=t.children.length, i=Math.min(n-1,Math.max(0,Math.round(pf*(n-1))));
+    if(i!==last&&no){ last=i; no.textContent='0'+(i+1)+' / 05'; }
+  }
+  t.addEventListener('scroll',function(){
+    if(t.__raf) return; t.__raf=requestAnimationFrame(function(){t.__raf=0;upd();});
+  },{passive:true});
+  addEventListener('resize',upd);
+  upd();
+})();
+
+/* ── THE WORLD: scroll drives the tear, not the page ── */
+var world=$('#world'),stage=$('#stage'),plates=$$('.stage>.plate');
+/* полоса тени от уходящего листа: живёт на том, что открывается снизу */
+function shadeEl(p){
+  if(!p) return null;
+  if(p.__sh===undefined){
+    var d=document.createElement('div'); d.className='fall-shade'; d.setAttribute('aria-hidden','true');
+    p.appendChild(d); p.__sh=d;
+  }
+  return p.__sh;
+}
+function shadeOn(p,op,sy){
+  var d=shadeEl(p); if(!d) return;
+  var o=op>0?op.toFixed(3):'0';
+  if(d.__o!==o){ d.__o=o; d.style.opacity=o; }
+  var s='scaleY('+sy.toFixed(3)+')';
+  if(d.__s!==s){ d.__s=s; d.style.transform=s; }
+}
+function shadeClear(){ for(var q=0;q<plates.length;q++){ shadeOn(plates[q],0,0.3); bendOn(plates[q],0,0); } }
+/* лист гнётся: сразу под линией отрыва он ловит свет, низ уходит от света.
+   геометрией в одном слое изгиб не сделать, но светотень читается как изгиб */
+function bendOn(p,op,k){
+  if(!p) return;
+  if(p.__bd===undefined){
+    var d=document.createElement('div'); d.className='bend-l'; d.setAttribute('aria-hidden','true');
+    p.appendChild(d); p.__bd=d;
+  }
+  var d2=p.__bd;
+  var o=op>0?op.toFixed(3):'0';
+  if(d2.__o!==o){ d2.__o=o; d2.style.opacity=o; }
+  var y='translateY('+(k*7).toFixed(2)+'%)';
+  if(d2.__y!==y){ d2.__y=y; d2.style.transform=y; }
+}
+plates.forEach(function(p,i){p.style.zIndex=String((plates.length-i)*10)});
+/* стопка корешков у верхнего поля — след каждой оторванной страницы */
+var STUB=['pmedia/e6807361b0af.webp','pmedia/ae782fd8616e.webp','pmedia/4890676ecb2b.webp','pmedia/842c23bf2590.webp','pmedia/2d926f84a327.webp','pmedia/78f125e2899f.webp'];
+var SBND=['pmedia/c4fee422e51d.webp','pmedia/9613a091c982.webp','pmedia/648a5bcf247d.webp','pmedia/9a62fb08f668.webp','pmedia/c2bd2627dd04.webp','pmedia/df69ca91862e.webp'];
+var stubBox=document.createElement('div'); stubBox.className='stubs'; stubBox.setAttribute('aria-hidden','true');
+if(stage) stage.appendChild(stubBox);
+var stubN=0;
+var stubLive=null;
+/* каждый следующий корешок оторван чуть ниже: стопка читается слоями, а не пятном */
+var SDEEP=[0.76,0.81,0.86,0.91,0.96,1.00];
+function stubGrow(px){
+  if(!stubLive) return;
+  var v=(px*(SDEEP[stubN-1]||1)).toFixed(1)+'px';
+  if(stubLive.__h!==v){stubLive.__h=v;stubLive.style.setProperty('--ehn',v);}
+}
+function syncStubs(n){
+  n=Math.max(0,Math.min(STUB.length,n));
+  if(n===stubN){ stubLive=stubBox.lastChild; return; }
+  while(stubN<n){
+    var d=document.createElement('div'); d.className='stub';
+    d.style.setProperty('--c',PAGES[stubN].pg);
+    d.style.setProperty('--m','url('+STUB[stubN]+')');
+    d.style.setProperty('--mb','url('+SBND[stubN]+')');
+    d.innerHTML='<i></i><u></u>';
+    d.style.setProperty('--ehd',(SDEEP[stubN]||1).toFixed(3));
+    d.style.zIndex=String(40-stubN);
+    stubBox.appendChild(d); stubN++;
+  }
+  while(stubN>n){ stubBox.removeChild(stubBox.lastChild); stubN--; }
+  stubLive=stubBox.lastChild;
+}
+/* сколько кадра стоит каждый разворот: показ + отрыв */
+/* сначала разворот полностью собирается и даёт себя прочитать,
+   и только потом лист начинает рваться — фазы больше не накладываются */
+var HOLD=[1.038,1.308,1.835,1.695,1.539,2.808,0.879];   /* was [1.35,1.8,2.45,2.25,2.15,3.2,1.15]: the static read pause after each spread is assembled is now one notch, the build and the tear keep their length */
+/* доля кадра, на которой начинается отрыв */
+var OPENP=[0.558,0.587,0.626,0.628,0.609,0.84,0.581];
+/* доля кадра, к которой вся анимация внутри разворота уже закончена */
+var CIN  =[0.442,0.495,0.561,0.558,0.531,0.798,0.445];
+var TOT=HOLD.reduce(function(a,b){return a+b},0);
+var START=[],acc=0;
+for(var hi=0;hi<HOLD.length;hi++){START.push(acc/TOT);acc+=HOLD[hi];}
+var STACK=true;
+function segOf(i){ return (START[i+1]!==undefined?START[i+1]:1)-START[i]; }
+/* прогресс наполнения разворота: стартует ещё под рвущимся листом,
+   чтобы текст успел появиться до того, как разворот станет текущим */
+function cpOf(i,gp){
+  var s1=START[i]+segOf(i)*CIN[i], s0=START[i];
+  if(i>0) s0=START[i]-segOf(i-1)*(1-OPENP[i-1])*0.62;
+  return clamp((gp-s0)/Math.max(1e-6,s1-s0),0,1);
+}
+function worldLayout(){
+  STACK=VW()>900;
+  if(!STACK){ plates.forEach(function(p){p.style.transform='';p.classList.remove('gone','tearing','far')}); syncStubs(0); }
+  if(!world) return;
+  world.style.height=STACK?(TOT*innerHeight)+'px':'';
+  EHPX=Math.max(50,Math.min(150,Math.min(VW()*0.086,innerHeight*0.125)));
+  measureRun();
+}
+
+var WRUN=1;
+function measureRun(){ WRUN=Math.max(world.offsetHeight-innerHeight,1); }
+var navTargets=null;
+function setp(el,k,v){ if(el&&el.__p!==undefined?el.__p[k]!==v:true){ if(!el) return; el.__p=el.__p||{}; el.__p[k]=v; el.style.setProperty(k,v);} }
+function settr(el,v){ if(el.__tr!==v){ el.__tr=v; el.style.transform=v; } }
+var gpTarget=0,gpCur=0,pumping=false,gpInit=false,settleT=0;
+function pumpGP(){
+  var d=gpTarget-gpCur;
+  if(Math.abs(d)<0.00025){ gpCur=gpTarget; pumping=false; render(gpCur); return; }
+  gpCur+=d*0.22;
+  render(gpCur);
+  requestAnimationFrame(pumpGP);
+}
+function startPump(){ if(pumping) return; pumping=true; requestAnimationFrame(pumpGP); }
+/* страховка: чем бы ни кончился кадр, конечное состояние досчитывается */
+function settle(){ clearTimeout(settleT); settleT=setTimeout(function(){
+  if(Math.abs(gpTarget-gpCur)>0.0002){ gpCur=gpTarget; pumping=false; }
+  render(gpCur); },300); }
+function onScroll(){
+  ticking=false;
+  var sy=scrollY||pageYOffset,vh=innerHeight;
+  if(!STACK){ flatScroll(sy,vh); return; }
+  var wr=world.getBoundingClientRect();
+  gpTarget=clamp((-wr.top)/WRUN,0,1);
+  settle();
+  if(!gpInit||RM){ gpInit=true; gpCur=gpTarget; render(gpCur); return; }
+  startPump();
+}
+var EHPX=120;
+function render(gp){
+  var run=WRUN,vh=innerHeight;
+
+  /* лист отрывают по верхнему полю и он падает вперёд, открывая следующий */
+  var act=0,tearing=-1,tearEh=0;
+  shadeClear();
+  for(var i=0;i<plates.length;i++){
+    var segN=(START[i+1]!==undefined?START[i+1]:1)-START[i];
+    var u=(i===plates.length-1)?0:clamp((gp-(START[i]+segN*OPENP[i]))/(segN*(1-OPENP[i])),0,1);
+    var pl=plates[i];
+    if(u<=0){ pl.classList.remove('gone','tearing'); settr(pl,'');
+      if(pl.__ms){pl.__ms=null;pl.style.webkitMaskSize='';pl.style.maskSize='';
+        pl.style.webkitMaskPosition='';pl.style.maskPosition='';
+        if(pl.__fb) pl.__fb.style.height='';}
+      if(pl.__fb&&pl.__fo!==0){pl.__fo=0;pl.__fb.style.opacity='';}
+      if(gp>=START[i]) act=i; else if(gp<START[i]-0.001) pl.classList.add('far');
+      continue; }
+    if(u>=1){ pl.classList.add('gone'); pl.classList.remove('tearing'); continue; }
+    if(RM){ if(u>0.5){pl.classList.add('gone');pl.classList.remove('tearing');}
+      else {pl.classList.remove('gone','tearing');pl.style.transform='';act=i;}
+      continue; }
+    pl.classList.remove('gone','far'); pl.classList.add('tearing');
+    /* 1. надрыв идёт от одного угла: лист ещё держится противоположным
+       2. оторвался — падает с ускорением, как и положено под тяжестью */
+    var PEEL=0.26;
+    var c=clamp(u/PEEL,0,1);
+    /* надрыв идёт рывками: волокно держит, потом отпускает */
+    var ce=clamp(c*c*(3-2*c) + 0.055*Math.sin(c*17)*(1-c)*(1-c), 0, 1);
+
+    /* ── падение ──────────────────────────────────────────────────
+       лист не камень: сопротивление воздуха съедает разгон за доли
+       секунды, дальше он идёт почти равномерно. поэтому не t², а
+       экспоненциальный выход на установившуюся скорость */
+    var t=clamp((u-PEEL)/(1-PEEL),0,1);
+    var TAU=0.22, K=1/(1+TAU*(Math.exp(-1/TAU)-1));
+    var fall=(t+TAU*(Math.exp(-t/TAU)-1))*K;
+    /* угловую скорость лист набирает на срыве и дальше почти держит */
+    var spin=t*(1+0.34*t);
+    /* трепет: пойманный воздух раскачивает лист, качание затухает */
+    var flut=Math.sin(t*7.4+i*1.7)*Math.exp(-t*2.2);
+    var side=(i%2?-1:1);
+
+    var eh=EHPX*(0.04+0.96*ce);
+    tearing=i; tearEh=eh;
+    var ms='100% '+eh.toFixed(1)+'px,100% '+(vh-eh+1).toFixed(1)+'px';
+    if(pl.__ms!==ms){ pl.__ms=ms;
+      var mp='left top,left '+eh.toFixed(1)+'px';
+      pl.style.webkitMaskSize=ms; pl.style.maskSize=ms;
+      pl.style.webkitMaskPosition=mp; pl.style.maskPosition=mp;
+      if(pl.__fb===undefined) pl.__fb=pl.querySelector('.fibre');
+      if(pl.__fb) pl.__fb.style.height=eh.toFixed(1)+'px'; }
+    if(pl.__fb){ var cu='rotateX('+(-(6+ce*16+fall*26)).toFixed(1)+'deg)';
+      if(pl.__cu!==cu){ pl.__cu=cu; pl.__fb.style.transform=cu; } }
+    /* пока рвётся — висит на ещё целом углу, петля сползает к середине */
+    var ox=(50+side*46*(1-ce)).toFixed(1);
+    if(pl.__ox!==ox){pl.__ox=ox;pl.style.transformOrigin=ox+'% 0';}
+
+    var rz=side*(ce*0.6 + spin*10.4) + flut*2.1;
+    var rx=ce*1.2 + fall*54;
+    var ry=flut*3.4;
+    var tx=side*fall*fall*10.5;          /* сносит в сторону свободного угла */
+    var ty=ce*0.6 + fall*132;
+    var sc=1-fall*0.055;
+    var persp=(1650-fall*800).toFixed(0);
+    settr(pl,'perspective('+persp+'px) translate3d('+tx.toFixed(2)+'vw,'+ty.toFixed(2)+'vh,0) '+
+      'rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) rotate('+rz.toFixed(2)+'deg) scale('+sc.toFixed(3)+')');
+    if(pl.__fb===undefined) pl.__fb=pl.querySelector('.fibre');
+    var fo=+(1-fall*0.5).toFixed(2);
+    if(pl.__fb&&pl.__fo!==fo){pl.__fo=fo;pl.__fb.style.opacity=fo;}
+
+    /* тень уходящего листа ложится на тот, что под ним */
+    shadeOn(plates[i+1], Math.min(1,ce*1.1)*(1-fall*0.72), 0.34+fall*1.9);
+    /* сам лист выгибается — светотень идёт вслед за изгибом */
+    bendOn(pl, Math.min(1, ce*0.55 + fall*0.95), ce*0.4+fall);
+
+    act=i;
+  }
+  /* в кадре живут только текущий лист и тот, что под ним */
+  for(var z=0;z<plates.length;z++){
+    plates[z].classList.toggle('far', z>act+2 && !plates[z].classList.contains('tearing'));
+    if(z<=act+2) plates[z].classList.remove('far');
+  }
+  syncStubs(tearing>=0?tearing+1:act);
+  if(tearing>=0) stubGrow(tearEh); else if(stubLive&&stubLive.__h){stubLive.__h='';stubLive.style.removeProperty('--ehn');}
+  var A=PAGES[act]||PAGES[0];
+  var pg=A.pg,ik=A.ik;
+  if(coreEl) setp(coreEl,'--nvk',ik);
+  nav.classList.toggle('stuck',gp>0.02);
+
+  /* шкала глубины */
+  var seg0=(START[act+1]!==undefined?START[act+1]:1)-START[act];
+  var lp=clamp((gp-START[act])/seg0,0,1);
+  var d0=+plates[act].dataset.depth, nxt=plates[act+1];
+  var dd=lerp(d0,nxt?+nxt.dataset.depth:d0,lp);
+  if(Math.abs(dd-curDepth)>.4){curDepth=dd;coreNum.textContent=(dd<0.5?'0 m':'−'+dd.toFixed(0)+' m');}
+  /* подпись на шкале шла на плиту позади той, что уже на экране */
+  var labP=(lp>0.5&&nxt)?nxt:plates[act];
+  if(coreLab.textContent!==labP.dataset.label) coreLab.textContent=labP.dataset.label;
+  if(coreMark){ var mt=(gp*100).toFixed(2)+'%';
+    if(coreMark.__t!==mt){ coreMark.__t=mt; coreMark.style.top=mt; } }
+  if(!navTargets){navTargets=[];for(var m0=0;m0<navLinks.length;m0++)
+    navTargets.push(document.querySelector(navLinks[m0].getAttribute('href')));}
+  if(onScroll.__act!==act){onScroll.__act=act;
+    for(var m=0;m<navLinks.length;m++) navLinks[m].classList.toggle('on',navTargets[m]===plates[act]);}
+
+  /* банка крутится на своём развороте */
+  if(window.__turn) window.__turn(act===0?lp:(act>0?1:0));
+
+  /* корни — рисунок идёт вместе с текстом и заканчивается до отрыва */
+  if(act<=2){
+    var pr=cpOf(2,gp);
+    figDraw(plates[2],pr);
+    if(rootsFig){setp(rootsFig,'--rs',(1+pr*0.08).toFixed(3));
+      setp(rootsFig,'--wp',(6+pr*100).toFixed(1)+'%');}
+    for(var n2=0;n2<nds.length;n2++) nds[n2].classList.toggle('on',pr>=parseFloat(nds[n2].dataset.at)*0.92);
+  }
+  /* погреб */
+  if(act===2||act===3){
+    var pc=cpOf(3,gp);
+    figDraw(plates[3],pc);
+    if(crockFill) setp(crockFill,'--fillh',(18+pc*54).toFixed(1)+'%');
+    var day=('0'+Math.max(1,Math.round(pc*21))).slice(-2);
+    if(gday.textContent!==day) gday.textContent=day;
+    var si=clamp(Math.floor(pc*STAGE.length),0,STAGE.length-1);
+    if(gstage.textContent!==STAGE[si]) gstage.textContent=STAGE[si];
+    var tv=(19-pc*2.4).toFixed(1)+' °C'; if(gtemp.textContent!==tv) gtemp.textContent=tv;
+    var sv=(11-pc*8.2).toFixed(1)+' g/l'; if(gsug.textContent!==sv) gsug.textContent=sv;
+  }
+  /* водонос */
+  if(act===3||act===4) figDraw(plates[4],cpOf(4,gp));
+  /* лента вкусов */
+  if(act===4||act===5){ if(hzTrack){
+    var pf=cpOf(5,gp);
+    settr(hzTrack,'translate3d('+(-pf*hzMax).toFixed(1)+'px,0,0)');
+    settr(hzProg,'scaleX('+pf.toFixed(4)+')');
+    var fi=clamp(Math.round(pf*(FL.length-1)),0,FL.length-1);
+    /* лист вкусов держит свою бумагу и краску — при прокрутке ленты цвет не едет */
+    if(fi!==curFl){curFl=fi;
+      hzNo.textContent='0'+(fi+1)+' / 05';}
+  }}
+  /* текст поднимается ещё под рвущимся листом — к своему кадру он уже на месте */
+  for(var w=act;w<=act+1&&w<plates.length;w++){
+    var cur=plates[w];
+    if(cur.__shown) continue;
+    if(w>act&&cpOf(w,gp)<=0) continue;
+    cur.__shown=1;
+    $$('.rv',cur).forEach(function(el){el.classList.add('in')});
+    $$('[data-count]',cur).forEach(function(n){
+      var to=parseFloat(n.dataset.count),dec=+(n.dataset.dec||0),t0=performance.now(),D=1500;
+      (function tk(t){var p=clamp((t-t0)/D,0,1);p=1-Math.pow(1-p,3);
+        n.textContent=(to*p).toFixed(dec);if(p<1)requestAnimationFrame(tk);})(t0);});
+  }
+}
+addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',function(){worldLayout();layout();onScroll()});
+addEventListener('load',kick);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){worldLayout();layout();onScroll()});
+setTimeout(kick,400); setTimeout(fitPlates,1400);
+
+/* ── ANCHORS + FORM ── */
+$$('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    var href=a.getAttribute('href');
+    var t=href.length>1?document.querySelector(href):null; if(!t) return;
+    e.preventDefault();
+    var k=plates.indexOf(t);
+    if(STACK&&k>=0&&world){
+      /* в стопке разделы лежат на одном месте — ведём к началу его отрезка */
+      var run=WRUN;
+      var y=world.offsetTop+START[k]*run+6;
+      scrollTo({top:y,behavior:RM?'auto':'smooth'});
+    } else {
+      scrollTo({top:t.getBoundingClientRect().top+scrollY-6,behavior:RM?'auto':'smooth'});
+    }});
+});
+$('#frm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=$('#pc').value.trim(),b=$('#frmb');
+  b.textContent=v?'Looking near '+v.slice(0,10)+' …':'Postcode first';
+  setTimeout(function(){b.textContent='Find my shop'},2400);});
+})();
+</script>
+
+<style id="embed-fix">html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style>
+<script id="embed-fix-js">
+/* embedded as a live preview inside a portfolio: keep every click inside this document */
+addEventListener('click',function(e){
+  var a=e.target && e.target.closest && e.target.closest('a[href]');
+  if(!a||a.hasAttribute('data-torque-back')) return;
+  var v=a.getAttribute('href')||'';
+  if(v.charAt(0)==='#') return;
+  e.preventDefault();
+},true);
+document.querySelectorAll('a[target]').forEach(function(a){ a.removeAttribute('target'); });
+</script>
+<!-- torque-back -->
+<script>(function(){ if(window.top!==window) return;
+ var b=document.createElement('a'); b.href='/#beverage'; b.textContent='\u2190 Back'; b.setAttribute('aria-label','Back to Torque Studio'); b.setAttribute('data-torque-back','');
+ b.style.cssText='position:fixed;right:14px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:2147483647;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 18px;border-radius:100px;background:rgba(14,10,7,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);color:#fff;font:500 14px/1 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;letter-spacing:.01em;text-decoration:none;box-shadow:0 10px 30px -10px rgba(0,0,0,.7);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.16,.84,.3,1),opacity .25s ease;will-change:transform';
+ b.addEventListener('click',function(e){ var r=document.referrer; if(r && r.indexOf(location.origin)===0 && history.length>1){ e.preventDefault(); history.back(); } });
+ (document.body||document.documentElement).appendChild(b);
+ /* out of the way while reading (scrolling down), back as soon as you scroll up, and always at the very top and the end */
+ var last=scrollY, shown=true, raf=0;
+ function show(v){ if(v===shown) return; shown=v; b.style.transform=v?'':'translateY(calc(100% + 90px))'; b.style.opacity=v?'':'0'; b.style.pointerEvents=v?'':'none'; }
+ function upd(){ raf=0; var y=scrollY, d=y-last, end=document.documentElement.scrollHeight-innerHeight-y;
+   if(y<120||end<240) show(true); else if(d>6) show(false); else if(d<-6) show(true);
+   if(Math.abs(d)>6) last=y; }
+ addEventListener('scroll',function(){ if(!raf) raf=requestAnimationFrame(upd); },{passive:true}); })();</script>
+<!-- /torque-back -->
+<!-- tqc:js --><script id="tqc-js">(function(){
+  if(window.top!==window.self) return;            /* inside the Torque overlay the overlay has its own bar */
+  function go(){
+    if(document.querySelector('.tqc-bar')) return;
+    var b=document.createElement('div'); b.className='tqc-bar'; b.setAttribute('role','note');
+    var old=document.querySelector('a[data-torque-back]:not(.tqc-btn)'), back=old?old.getAttribute('href'):'/';
+    b.innerHTML='<p><b>Concept by Torque Studio</b> – a fictional brand created to show our work.</p><a href="'+back+'" data-torque-back>← Back to Torque</a>';
+    document.body.appendChild(b);
+    function drop(){ document.querySelectorAll('a[data-torque-back]').forEach(function(a){ if(!b.contains(a)&&!a.classList.contains('tqc-btn')) a.remove(); }); }
+    drop(); setTimeout(drop,600);
+    function shift(){
+      var H=b.offsetHeight; document.documentElement.style.setProperty('--tqc-h',H+'px');
+      var all=document.body.querySelectorAll('*');
+      for(var i=0;i<all.length;i++){ var e=all[i]; if(e===b||b.contains(e)||e.__tqc) continue;
+        var cs=getComputedStyle(e); if(cs.position!=='fixed'&&cs.position!=='sticky') continue;
+        if(cs.top==='auto') continue; var r=e.getBoundingClientRect();
+        if(r.height>240||r.height<8||r.width<innerWidth*.4||r.top>70) continue;
+        e.__tqc=1; e.style.setProperty('top',(parseFloat(cs.top)||0)+H+'px','important'); }
+      (window.__tqcVars||[]).forEach(function(v){ var r=document.documentElement, base=r.__tqcV&&r.__tqcV[v];
+        if(!base){ r.__tqcV=r.__tqcV||{}; base=r.__tqcV[v]=getComputedStyle(r).getPropertyValue(v).trim(); }
+        if(base) r.style.setProperty(v,'calc('+base+' + '+H+'px)'); });
+    }
+    shift(); setTimeout(shift,900); setTimeout(shift,2500);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();</script><!-- /tqc -->
+</body>
+</html>

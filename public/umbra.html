@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* phones: the toolbar showing/hiding while scrolling fires resize with only the height changed; swallow those so
+   sections are not re-measured mid-scroll (the visible jumps). Width changes and big height changes (rotation, keyboard) pass. */
+(function(){ if(!window.matchMedia||!matchMedia('(pointer:coarse)').matches) return; var w=innerWidth,h=innerHeight;
+ addEventListener('resize',function(e){ var nw=innerWidth,nh=innerHeight; if(nw===w&&Math.abs(nh-h)<160){ e.stopImmediatePropagation(); return; } w=nw; h=nh; },true); })();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0B'/%3E%3Cpath d='M9 9v9a7 7 0 0 0 14 0V9' fill='none' stroke='%23F2F0EC' stroke-width='3.4'/%3E%3C/svg%3E">
+
+
+
+
+
+
+<style>
+/* the three families travel inside the file: this page has to open
+   from a disk, an email attachment or a machine with no network at all
+   and still set its own type */
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(pmedia/a63b9e030089.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(pmedia/a63b9e030089.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(pmedia/a63b9e030089.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url(pmedia/5501e7051f59.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(pmedia/5501e7051f59.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(pmedia/70392a5e3aa6.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+
+<!-- Structured data: the same facts the page states, in a form a crawler or an
+     agent can read without rendering or scrolling the deck. -->
+
+
+<style>
+/* ══ SYSTEM ════════════════════════════════════════════
+   colour : neutral ramp + ONE accent (oxide)
+   motion : the page moves on one axis — vertically
+   layout : static and readable by default; the pinned deck
+            is switched on by html.js, so no-JS and
+            prefers-reduced-motion get the same honest page
+   ═════════════════════════════════════════════════════ */
+:root{
+  --ink:#0A0A0B; --bone:#F2F0EC; --grey:#84848A; --grey-2:#B4B3AF;
+  --ink-rgb:10,10,11; --bone-rgb:242,240,236; --oxide-rgb:196,82,42;
+  --white:#fff; --white-rgb:255,255,255;
+  --line:rgba(var(--bone-rgb),.16); --line-2:rgba(var(--bone-rgb),.08);
+  /* --oxide is a fill and a rule. --oxide-txt is the only one allowed to
+     carry type: 5.40:1 on ink, where the fill measures 4.32:1 and fails AA. */
+  --oxide:#C4522A; --oxide-txt:#D8623A; --oxide-hi:#E8734A;
+  --vig:rgba(28,30,38,.55);
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --m:4.4vw; --gut:1.3vw; --top:5.2rem; --bot:5.2rem;
+  --t1:clamp(52px,9vw,10rem);
+  --t2:clamp(34px,4.7vw,5.1rem);
+  --t3:clamp(18px,1.75vw,1.9rem);
+  --tb:clamp(15px,1.02vw,20px);
+  --tm:clamp(11px,.66rem,13px);
+  --e:cubic-bezier(.22,.8,.28,1);
+  --plate-grade:contrast(1.06) saturate(.93) brightness(.92);
+  color-scheme:dark;
+}
+/* the root size keeps the user's own default as its base, so browser zoom and
+   a font-size override both still move the page */
+html{font-size:clamp(.7rem,.58rem + .38vw,1.15rem);background:var(--ink)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--bone);
+  font-family:var(--f-body);
+  font-size:var(--tb);line-height:1.5;font-weight:300;
+  -webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--oxide);color:var(--ink)}
+img,video{display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--white);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.h1,.h2,.h3{font-family:var(--f-display);
+  font-weight:900;text-transform:uppercase;letter-spacing:-.018em;margin:0;line-height:.84}
+.h1{font-size:var(--t1)}
+.h2{font-size:var(--t2);line-height:.86}
+.h3{font-size:var(--t3);line-height:1.05;font-weight:700;letter-spacing:0}
+.p{font-size:var(--tb);line-height:1.62;color:var(--grey-2);margin:0;max-width:46ch;
+  text-wrap:pretty}
+.m{font-family:var(--f-mono);font-size:var(--tm);
+  letter-spacing:.2em;text-transform:uppercase;color:var(--grey-2);margin:0;line-height:1.8}
+.ox{color:var(--oxide-txt)}
+
+/* ── fixed chrome. A scrim, not difference blending: over a scrubbing video
+      difference has a null at mid-grey and drops to 1.01:1. ── */
+.scrim{position:fixed;left:0;right:0;z-index:58;pointer-events:none}
+.scrim-t{top:0;height:8rem;
+  background:linear-gradient(180deg,rgba(var(--ink-rgb),.88),rgba(var(--ink-rgb),0))}
+.scrim-b{bottom:0;height:9rem;
+  background:linear-gradient(0deg,rgba(var(--ink-rgb),.9),rgba(var(--ink-rgb),0))}
+.top,.foot{position:fixed;left:var(--m);right:var(--m);z-index:60;
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  pointer-events:none}
+.top{top:1.8rem} .foot{bottom:1.5rem}
+.top *,.foot *{pointer-events:auto}
+.wordmark{font-family:var(--f-display);font-weight:900;
+  font-size:1.35rem;letter-spacing:.03em;text-transform:uppercase;color:var(--bone)}
+.top .m,.foot .m{color:var(--bone)}
+.top .cta{font-family:var(--f-mono);font-size:var(--tm);letter-spacing:.2em;
+  text-transform:uppercase;color:var(--bone);background:none;cursor:pointer;
+  border:1px solid rgba(var(--bone-rgb),.42);padding:.62rem 1.05rem;min-height:38px}
+.top .cta:hover{border-color:var(--bone)}
+.pbar{position:fixed;left:0;bottom:0;height:2px;background:var(--oxide);z-index:61;width:0}
+.hint{position:fixed;left:50%;bottom:4.4rem;transform:translateX(-50%);z-index:60;
+  font-family:var(--f-mono);font-size:var(--tm);letter-spacing:.26em;
+  text-transform:uppercase;color:var(--bone);opacity:.62}
+
+/* ── the deck. Static by default. ── */
+#deck{position:relative}
+.stage{position:relative;height:auto;background:var(--ink)}
+.sc{position:relative;min-height:100svh;background:var(--ink);display:flex}
+.sc .dim{display:none}
+.inner{position:relative;z-index:4;display:flex;flex-direction:column;flex:1 1 auto;
+  min-height:100svh;padding:calc(var(--top) + 2rem) var(--m) calc(var(--bot) + 1rem)}
+.pbar,.hint,.lat{display:none}
+
+/* ── …and pinned once the engine is running. ── */
+html.js .stage{position:sticky;top:0;height:100svh;overflow:hidden}
+html.js .sc{position:absolute;inset:0;min-height:0;overflow:hidden;display:block;
+  will-change:transform}
+html.js .sc .dim{display:block;position:absolute;inset:0;z-index:9;
+  background:var(--ink);opacity:0;pointer-events:none}
+html.js .inner{position:absolute;inset:0;min-height:0;
+  padding:var(--top) var(--m) var(--bot)}
+html.js .pbar,html.js .hint{display:block}
+html.js .lat{display:block}
+
+.grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.09;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.5'/></svg>")}
+
+/* ── photographic plate: one consistent treatment for every render ── */
+.plate{position:absolute;inset:0;z-index:1;overflow:hidden;
+  background:linear-gradient(160deg,#141416,#0b0b0c)}
+.plate img,.plate video{width:100%;height:100%;object-fit:cover;display:block;filter:var(--plate-grade)}
+.plate::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(96deg,rgba(var(--ink-rgb),.94) 0%,rgba(var(--ink-rgb),.74) 30%,
+             rgba(var(--ink-rgb),.20) 66%,rgba(var(--ink-rgb),.42) 100%)}
+.plate.flip::after{
+  background:linear-gradient(264deg,rgba(var(--ink-rgb),.94) 0%,rgba(var(--ink-rgb),.74) 30%,
+             rgba(var(--ink-rgb),.20) 66%,rgba(var(--ink-rgb),.42) 100%)}
+/* 05 runs a clip behind the type, so the corners the mono lines live in can no
+   longer be assumed dark. A second scrim holds the top and bottom bands down. */
+/* until the engine releases a poster or a source there is nothing to show,
+   and an empty video box would sit on top of the noscript still */
+.plate video:not([src]):not([poster]){display:none}
+#s4 .plate::before{content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(var(--ink-rgb),.80) 0%,rgba(var(--ink-rgb),0) 22%,
+             rgba(var(--ink-rgb),0) 74%,rgba(var(--ink-rgb),.86) 100%)}
+.plate.centre::after{
+  background:radial-gradient(78% 70% at 50% 48%,rgba(var(--ink-rgb),.06),rgba(var(--ink-rgb),.86) 100%)}
+
+/* ── hero: the flyaround, scrubbed by the scroll ── */
+.herovid{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;
+  background:radial-gradient(64% 58% at 50% 46%,#17171a,#0a0a0b 76%)}
+.herovid video{width:100%;height:100%;object-fit:cover;display:block;filter:var(--plate-grade)}
+.floormask{position:absolute;left:-10%;right:-10%;bottom:-14%;height:52%;z-index:1;opacity:0;
+  pointer-events:none;
+  background:radial-gradient(58% 74% at 50% 100%,var(--ink) 0%,rgba(var(--ink-rgb),.92) 42%,rgba(var(--ink-rgb),0) 78%)}
+.herovid::after{content:"";position:absolute;inset:0;z-index:2;
+  background:radial-gradient(86% 76% at 50% 46%,rgba(var(--ink-rgb),.05),rgba(var(--ink-rgb),.72) 100%),
+             linear-gradient(180deg,rgba(var(--ink-rgb),.60) 0%,transparent 24%,transparent 60%,rgba(var(--ink-rgb),.82) 100%)}
+.hero-type{position:absolute;left:0;right:0;top:0;bottom:0;
+  z-index:3;text-align:center;pointer-events:none}
+.hero-type .titlesvg{position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:min(94vw,1400px);height:26vh;display:block;overflow:visible;z-index:2}
+.tt{font-family:var(--f-display);font-weight:900;text-transform:uppercase}
+#tGlass{fill:var(--bone);fill-opacity:.42;stroke:none}
+/* the pane is plain HTML — backdrop-filter only sees the page when it is not inside the svg */
+.pane{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;z-index:1;
+  -webkit-clip-path:url(#titleClip);clip-path:url(#titleClip);
+  background:rgba(var(--bone-rgb),.05);
+  /* frost: the warp happens first, then it is beaten to a milky pulp */
+  -webkit-backdrop-filter:url(#refract) blur(15px) saturate(1.28) brightness(1.5) contrast(.86);
+  backdrop-filter:url(#refract) blur(15px) saturate(1.28) brightness(1.5) contrast(.86)}
+/* Firefox drops the whole declaration when it contains url(); give it a real pane */
+@supports not (backdrop-filter: url(#refract)){
+  .pane{background:rgba(var(--bone-rgb),.20);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+}
+#tEdge{fill:none;stroke:url(#glassEdge);stroke-width:1.4;opacity:0}
+#tDraw{fill:none;stroke:var(--oxide-txt);stroke-width:2.6;stroke-linejoin:round}
+html.js #tGlass{fill-opacity:0}
+/* nothing is written until the scroll writes it: the stroke starts fully
+   retracted, so no frame between parse and first paint can reveal it */
+html.js #tDraw{stroke-dasharray:4000;stroke-dashoffset:4000}
+#s0 .vigfloor{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(74% 62% at 50% 44%,var(--vig),rgba(var(--ink-rgb),0) 72%)}
+
+.rail{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);
+  align-items:start;flex:0 0 auto}
+.rail .a{grid-column:1/6}
+.rail .b{grid-column:8/13;text-align:right}
+.work{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:1.6rem 0;gap:1.4rem}
+.work.mid{justify-content:center}
+
+/* one constant base band, so the deck's only persistent rule stops jumping
+   82 px between scenes */
+.base{flex:0 0 auto;border-top:1px solid var(--line);padding-top:.9rem;min-height:2.9rem;
+  display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;align-items:flex-end}
+
+.eyebrow{display:flex;align-items:center;gap:.7rem}
+.eyebrow::before{content:"";width:1.5rem;height:1px;background:var(--oxide);flex:0 0 auto}
+
+.stmt{display:flex;flex-direction:column;gap:1.3rem;width:min(42vw,44rem)}
+.stmt .p{max-width:34ch}
+.stmt.right{margin-left:auto;text-align:right}
+.stmt.right .p{margin-left:auto}
+
+/* ── 03 lateral track ── */
+.track{display:flex;gap:var(--gut);height:100%;align-items:stretch;flex-wrap:wrap}
+html.js .track{flex-wrap:nowrap}
+.card{flex:1 1 min(40vw,38rem);position:relative;display:flex;flex-direction:column;
+  justify-content:space-between;padding:1.5rem 1.5rem 1.4rem;min-height:52svh;
+  border:1px solid var(--line-2);background:rgba(var(--bone-rgb),.022)}
+html.js .card{flex:0 0 min(40vw,38rem);min-height:0}
+/* the lit card answers the cursor. Tying it to scroll position made it look
+   arbitrary, because it was. */
+.card{transition:border-color .25s var(--e),background-color .25s var(--e)}
+@media (hover:hover){
+  .card:hover{border-color:var(--oxide);background:rgba(var(--oxide-rgb),.075)}
+  .card:hover .n{color:var(--oxide-txt)}
+}
+.card .t{font-family:var(--f-display);font-weight:700;
+  text-transform:uppercase;font-size:clamp(24px,2.7vw,2.9rem);line-height:.98;margin:0}
+.card .fig{width:100%;flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;padding:1rem 0;background:linear-gradient(160deg,#141416,#0b0b0c)}
+/* contain, not cover: these are product renders and a cropped shoe reads
+   as a mistake. The fig's own gradient fills whatever the render leaves. */
+.card .fig img{width:100%;height:100%;object-fit:contain;opacity:.9;filter:var(--plate-grade)}
+.card .meta{display:flex;justify-content:space-between;gap:1rem;
+  border-top:1px solid var(--line-2);padding-top:.8rem}
+.lat{position:absolute;left:var(--m);right:var(--m);top:calc(var(--top) + 2.6rem);z-index:5;
+  height:1px;background:var(--line-2)}
+.lat i{display:block;height:1px;background:var(--oxide);width:0}
+
+/* ── 04 scale: a real ruler, and the limit that makes it mean something ── */
+.scale{display:grid;grid-template-columns:5.5rem 1fr;gap:var(--gut);flex:1 1 auto;min-height:0}
+.ruler{position:relative;border-right:1px solid var(--line)}
+.tick{position:absolute;right:0;width:100%;display:flex;justify-content:space-between;
+  align-items:center;transform:translateY(50%);gap:.4rem}
+.tick::after{content:"";flex:0 0 .55rem;height:1px;background:var(--line)}
+.plot{position:relative}
+.limit{position:absolute;left:0;right:0;z-index:2;border-top:1px dashed rgba(var(--oxide-rgb),.75);
+  display:flex;justify-content:flex-end}
+.limit span{transform:translateY(-130%);color:var(--oxide-txt)}
+.cols{position:absolute;inset:0 0 2.1rem 0;display:grid;
+  grid-template-columns:repeat(3,1fr);gap:var(--gut);align-items:end}
+.col{position:relative;height:100%}
+.limit{bottom:90.909%}
+.col .stack{position:absolute;left:0;right:0;bottom:0;height:88.636%;
+  background:linear-gradient(180deg,rgba(var(--oxide-rgb),.26),rgba(var(--oxide-rgb),.04) 74%);
+  border-top:2px solid var(--oxide);
+  border-left:1px solid rgba(var(--oxide-rgb),.35);border-right:1px solid rgba(var(--oxide-rgb),.35)}
+/* drop is the gap between the other two, so it is drawn as a bracket across
+   that gap — not as a third thing you could put a caliper on */
+.col:nth-child(2) .stack{height:70.455%}
+.col:nth-child(2) .v{bottom:70.455%}
+.col.drop .stack{bottom:70.455%;height:18.182%;background:none;
+  border:1px solid var(--oxide);border-width:1px 0}
+.col.drop .stack::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;
+  background:var(--oxide);opacity:.7}
+.col .v{position:absolute;left:0;bottom:88.636%;margin-bottom:.5rem;
+  font-family:var(--f-display);font-weight:900;
+  font-size:clamp(38px,5vw,5.2rem);line-height:.82;letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:.35rem}
+.col.drop .v{bottom:79.545%;margin-bottom:0;transform:translateY(50%);color:var(--oxide-txt)}
+.col .v em{font-style:normal;font-family:var(--f-mono);
+  font-size:var(--tm);color:var(--grey-2);letter-spacing:.1em}
+/* the key sits below the axis, where it cannot be printed on by a numeral */
+.col .k{position:absolute;left:0;top:100%;margin-top:.5rem;color:var(--grey-2)}
+
+.centrestack{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem}
+.price{font-family:var(--f-display);font-weight:900;font-size:var(--t2);
+  line-height:.9;letter-spacing:-.02em;margin:0}
+.buy{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;
+  background:var(--oxide-txt);color:var(--ink);border:0;cursor:pointer;
+  font-family:var(--f-mono);font-size:var(--tm);
+  letter-spacing:.2em;text-transform:uppercase;padding:1.1rem 2.2rem;min-height:48px;
+  transition:background .3s var(--e)}
+.buy:hover{background:var(--oxide-hi)}
+.capture{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+.capture input{font-family:var(--f-mono);font-size:var(--tm);letter-spacing:.1em;
+  background:rgba(var(--bone-rgb),.05);border:1px solid var(--line);color:var(--bone);
+  padding:1.1rem 1.2rem;min-height:48px;min-width:min(74vw,20rem)}
+.capture input::placeholder{color:var(--grey)}
+.fine{max-width:48ch;color:var(--grey-2)}
+
+@media (max-width:480px){html.js .hint,.hint{display:none}}
+@media (max-width:860px){
+  :root{--m:6vw;--top:4.4rem;--bot:4.6rem;--t2:clamp(30px,7.4vw,3.2rem)}
+  .hint{bottom:7.8rem}
+  .rail .a,.rail .b{grid-column:1/13}
+  .rail .b{text-align:left;margin-top:.5rem}
+  .stmt{width:auto}
+  .stmt.right{text-align:left}
+  .stmt.right .p{margin-left:0}
+  html.js .card{flex:0 0 78vw}
+  .card .fig img{object-fit:contain}
+  .scale{grid-template-columns:3rem 1fr}
+  .cols{gap:.5rem;inset:0 0 2.6rem 0}
+  .col .v{font-size:7.4vw}
+  .top .cta{padding:.5rem .7rem;letter-spacing:.12em}
+  .wordmark{font-size:1.15rem}
+  .plate::after,.plate.flip::after{
+    background:linear-gradient(180deg,rgba(var(--ink-rgb),.55),rgba(var(--ink-rgb),.92))}
+}
+</style>
+<!-- tqc:css --><style id="tqc-css">
+.tqc-bar{position:fixed;top:0;left:0;right:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:14px;padding:7px 14px;background:rgba(10,8,6,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);font:500 12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none}
+.tqc-bar p{margin:0}
+.tqc-bar b{color:#fff;font-weight:600}
+.tqc-bar a{flex:none;color:#fff;text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.24);font:inherit;transition:background .2s}
+.tqc-bar a:hover{background:rgba(255,255,255,.1)}
+@media(max-width:640px){.tqc-bar{justify-content:space-between;font-size:11px;padding:6px 10px;text-align:left}}
+.tqc-end{position:relative;z-index:5;display:block;padding:clamp(56px,9vw,120px) 20px;background:#0b0907;color:#fff;text-align:center;font-family:inherit}
+.tqc-end .tqc-in{max-width:760px;margin:0 auto}
+.tqc-end h2{margin:0;font-family:inherit;font-weight:600;font-size:clamp(30px,4.4vw,58px);line-height:1.06;letter-spacing:-.02em;color:#fff;text-transform:none}
+.tqc-end p{margin:18px auto 0;max-width:46ch;font-size:clamp(15px,1.3vw,18px);line-height:1.55;color:rgba(255,255,255,.7);text-transform:none;letter-spacing:0}
+.tqc-btn{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:15px 26px;border-radius:999px;background:#fff;color:#111!important;text-decoration:none;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;transition:transform .25s,box-shadow .25s}
+.tqc-btn:hover{transform:translateY(-1px);box-shadow:0 10px 30px -10px rgba(255,255,255,.4)}
+</style><!-- /tqc -->
+<!-- tqc:seo --><title>Umbra · Running Shoes brand concept by Torque Studio</title>
+<meta name="description" content="Umbra: a running shoes brand concept by Torque Studio, a design subscription studio in Barcelona. Show the engineering, skip the hype. Fictional brand, real design work: art direction · launch website · campaign posts · product deck.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://torquestudio.es/umbra.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Torque Studio"><meta property="og:title" content="Umbra · Running Shoes brand concept by Torque Studio"><meta property="og:description" content="Umbra: a running shoes brand concept by Torque Studio, a design subscription studio in Barcelona. Show the engineering, skip the hype. Fictional brand, real design work: art direction · launch website · campaign posts · product deck."><meta property="og:url" content="https://torquestudio.es/umbra.html"><meta property="og:image" content="https://torquestudio.es/og-work-running-shoes.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Umbra · Running Shoes brand concept by Torque Studio"><meta name="twitter:description" content="Umbra: a running shoes brand concept by Torque Studio, a design subscription studio in Barcelona. Show the engineering, skip the hype. Fictional brand, real design work: art direction · launch website · campaign posts · product deck."><meta name="twitter:image" content="https://torquestudio.es/og-work-running-shoes.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "CreativeWork", "@id": "https://torquestudio.es/umbra.html#work", "name": "Umbra — Running Shoes brand concept", "url": "https://torquestudio.es/umbra.html", "image": "https://torquestudio.es/og-work-running-shoes.jpg", "description": "Umbra: a running shoes brand concept by Torque Studio, a design subscription studio in Barcelona. Show the engineering, skip the hype. Fictional brand, real design work: art direction · launch website · campaign posts · product deck.", "genre": "Brand concept", "keywords": "Art direction, Launch website, Campaign posts, Product deck", "creator": {"@type": "Organization", "@id": "https://torquestudio.es/#org", "name": "Torque Studio", "url": "https://torquestudio.es/"}, "isPartOf": {"@id": "https://torquestudio.es/#website"}, "inLanguage": "en"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Torque Studio", "item": "https://torquestudio.es/"}, {"@type": "ListItem", "position": 2, "name": "Work", "item": "https://torquestudio.es/#work"}, {"@type": "ListItem", "position": 3, "name": "Running Shoes", "item": "https://torquestudio.es/umbra.html"}]}]}</script><!-- /tqc -->
+<!-- tqc:mob --><style id="tqc-mob">@media(max-width:880px){.tqc-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,8,6,.96)!important}.pane{-webkit-backdrop-filter:blur(14px) saturate(1.28) brightness(1.5) contrast(.86)!important;backdrop-filter:blur(14px) saturate(1.28) brightness(1.5) contrast(.86)!important}}</style><!-- /tqc -->
+</head>
+<body>
+<div class="scrim scrim-t" aria-hidden="true"></div>
+<div class="scrim scrim-b" aria-hidden="true"></div>
+<header class="top">
+  <span class="wordmark">Umbra</span>
+  <p class="m">Race Division</p>
+  <button class="cta" id="ctaTop" type="button">Notify me</button>
+</header>
+<footer class="foot">
+  <p class="m"><span id="hn">01</span> / 06</p>
+  <p class="m">Umbra Athletics</p>
+</footer>
+<div class="pbar" id="bar" role="progressbar" aria-hidden="true"></div>
+<div class="hint" id="hint" aria-hidden="true">Scroll</div>
+
+<main id="deck"><div class="stage" id="stage">
+
+  <!-- 01 · ORIGIN — title behind, product in front, rotation on scroll -->
+  <section class="sc" id="s0" data-t="Origin" aria-label="01 · Origin">
+    <h1 class="sr">Umbra Strata 01: carbon-plate road racing shoe</h1>
+    <div class="vigfloor"></div>
+    <div class="hero-type" id="heroType">
+      <div class="pane" id="glassplate"></div>
+      <svg class="titlesvg" role="img" viewBox="0 0 1200 210" preserveAspectRatio="xMidYMid meet" aria-label="Strata 01">
+        <defs>
+          <linearGradient id="glassEdge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0"   stop-color="#FFFFFF" stop-opacity=".95"/>
+            <stop offset=".42" stop-color="#F2F0EC" stop-opacity=".35"/>
+            <stop offset="1"   stop-color="#F2F0EC" stop-opacity=".14"/>
+          </linearGradient>
+          <!-- the glass bends what is behind it -->
+          <filter id="refract" x="-15%" y="-15%" width="130%" height="130%"
+                  color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.0055 0.010"
+                          numOctaves="3" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="78"
+                               xChannelSelector="R" yChannelSelector="G" result="d"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.021 0.017"
+                          numOctaves="2" seed="3" result="n2"/>
+            <feDisplacementMap in="d" in2="n2" scale="22"
+                               xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <!-- one text node, one geometry: the pane is cut by the very same letters -->
+          <clipPath id="titleClip" clipPathUnits="userSpaceOnUse">
+            <text id="tClip" aria-hidden="true" class="tt" text-anchor="middle">Strata 01</text>
+          </clipPath>
+        </defs>
+
+        <text id="tGlass" aria-hidden="true" class="tt" x="600" y="150" text-anchor="middle">Strata 01</text>
+        <text id="tEdge" aria-hidden="true" class="tt" x="600" y="150" text-anchor="middle">Strata 01</text>
+        <text id="tDraw" aria-hidden="true" class="tt" x="600" y="150" text-anchor="middle">Strata 01</text>
+      </svg>
+    </div>
+    <div class="herovid"><video id="spin" aria-hidden="true" tabindex="-1" muted playsinline preload="none"></video><div class="floormask" id="floormask"></div></div>
+    <div class="grain"></div>
+    <div class="inner">
+      <div class="rail">
+        <p class="m a eyebrow">01 · Origin</p>
+        <p class="m b">Road racing · carbon plate</p>
+      </div>
+      <div class="work"></div>
+      <div class="base">
+        <p class="p">Four strata, one sheet of carbon, 168 grams. Built for one race day.</p>
+        <p class="m">Drop 8 mm · 168 g · <span class="ox">12 March</span></p>
+      </div>
+    </div>
+    <div class="dim"></div>
+  </section>
+
+  <!-- 02 · UPPER — the mesh render is the subject -->
+  <section class="sc" id="s1" data-t="Upper" aria-label="02 · Upper">
+    <div class="plate">
+      <img decoding="async" alt="Engineered mesh upper" data-scene="1" data-src="pmedia/fd6bb96ed7e1.webp"><noscript><img decoding="async" alt="Engineered mesh upper" src="pmedia/fd6bb96ed7e1.webp"></noscript>
+    </div>
+    <div class="grain"></div>
+    <div class="inner">
+      <div class="rail">
+        <p class="m a eyebrow">02 · Upper</p>
+        <p class="m b">42 den · 31 g/m²</p>
+      </div>
+      <div class="work mid">
+        <div class="stmt">
+          <h2 class="h2">Thirty-one grams<br>per square metre</h2>
+          <p class="p">A single-layer engineered mesh, welded rather than stitched. It holds the foot where the plate loads it and disappears everywhere else.</p>
+        </div>
+      </div>
+      <div class="base">
+        <p class="m">No sew lines · no overlays</p>
+        <p class="m"><span class="ox">Welded</span> lace cage</p>
+      </div>
+    </div>
+    <div class="dim"></div>
+  </section>
+
+  <!-- 03 · CONSTRUCTION — holds, moves sideways -->
+  <section class="sc" id="s2" data-t="Construction" aria-label="03 · Construction">
+    <div class="grain"></div>
+    <div class="inner">
+      <div class="rail">
+        <p class="m a eyebrow">03 · Construction</p>
+        <p class="m b">1.0 mm cage · 0.9 mm plate</p>
+      </div>
+      <div class="work">
+        <div class="track" id="track">
+          <div class="card">
+            <div><p class="m n">/01</p><p class="t">Skin</p></div>
+            <div class="fig"><img decoding="async" alt="Engineered mesh skin layer" data-scene="2" data-src="pmedia/7fe51dccbac6.webp"><noscript><img decoding="async" alt="Engineered mesh skin layer" src="pmedia/7fe51dccbac6.webp"></noscript></div>
+            <div class="meta"><p class="m">42 den mesh</p><p class="m">31 g/m²</p></div>
+          </div>
+          <div class="card">
+            <div><p class="m n">/02</p><p class="t">Cradle</p></div>
+            <div class="fig"><img decoding="async" alt="Thermoplastic heel cradle" data-scene="2" data-src="pmedia/9f39d441d2f3.webp"><noscript><img decoding="async" alt="Thermoplastic heel cradle" src="pmedia/9f39d441d2f3.webp"></noscript></div>
+            <div class="meta"><p class="m">Heel cradle</p><p class="m">TPU 1.0 mm</p></div>
+          </div>
+          <div class="card">
+            <div><p class="m n">/03</p><p class="t">Plate</p></div>
+            <div class="fig"><img decoding="async" alt="Unidirectional carbon plate" data-scene="2" data-src="pmedia/7136fca734ef.webp"><noscript><img decoding="async" alt="Unidirectional carbon plate" src="pmedia/7136fca734ef.webp"></noscript></div>
+            <div class="meta"><p class="m">UD carbon</p><p class="m">0.9 mm</p></div>
+          </div>
+          <div class="card">
+            <div><p class="m n">/04</p><p class="t">Core</p></div>
+            <div class="fig"><img decoding="async" alt="Supercritical foam core" data-scene="2" data-src="pmedia/ba71c07b9c55.webp"><noscript><img decoding="async" alt="Supercritical foam core" src="pmedia/ba71c07b9c55.webp"></noscript></div>
+            <div class="meta"><p class="m">Supercritical PEBA</p><p class="m">86% return</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="base">
+        <p class="m">Skin · cradle · plate · core</p>
+        <p class="m">No shank · rubber only where it lands</p>
+      </div>
+    </div>
+    <div class="lat"><i id="latbar"></i></div>
+    <div class="dim"></div>
+  </section>
+
+  <!-- 04 · SCALE — a real ruler, and the rule the stack has to live under -->
+  <section class="sc" id="s3" data-t="Scale" aria-label="04 · Scale">
+    <div class="grain"></div>
+    <div class="inner">
+      <div class="rail">
+        <p class="m a eyebrow">04 · Scale</p>
+        <p class="m b">EU 43 · half pair</p>
+      </div>
+      <div class="work">
+        <h2 class="h3">Thirty-nine millimetres. One under the limit.</h2>
+        <div class="scale">
+          <div class="ruler" id="ruler">
+            <div class="tick" style="bottom:90.909%"><span class="m">40 mm</span></div>
+            <div class="tick" style="bottom:68.182%"><span class="m">30</span></div>
+            <div class="tick" style="bottom:45.455%"><span class="m">20</span></div>
+            <div class="tick" style="bottom:22.727%"><span class="m">10</span></div>
+            <div class="tick" style="bottom:0%"><span class="m">0</span></div>
+          </div>
+          <div class="plot">
+            <div class="limit" id="limit"><span class="m">World Athletics limit · 40 mm</span></div>
+            <div class="cols">
+              <div class="col">
+                <div class="stack" data-mm="39"></div>
+                <p class="v" data-n="39" data-mm="39">39<em>mm</em></p>
+                <p class="k m">Heel</p>
+              </div>
+              <div class="col">
+                <div class="stack" data-mm="31"></div>
+                <p class="v" data-n="31" data-mm="31">31<em>mm</em></p>
+                <p class="k m">Forefoot</p>
+              </div>
+              <!-- drop is the gap between the other two, so it is bracketed
+                   across that gap rather than stacked as a third measurement -->
+              <div class="col drop">
+                <div class="stack" data-mm="39" data-lo="31"></div>
+                <p class="v" data-diff="1" data-mm="39" data-lo="31">8<em>mm</em></p>
+                <p class="k m">Drop</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="base">
+        <p class="m">Stack 39 / 31 mm · <span class="ox">drop 8</span></p>
+        <p class="m">Measured at the heel, EU 43</p>
+      </div>
+    </div>
+    <div class="dim"></div>
+  </section>
+
+  <!-- 05 · PLATE — mirrored, so it is not scene 02 a second time -->
+  <section class="sc" id="s4" data-t="Plate" aria-label="05 · Plate">
+    <div class="plate flip">
+      <video id="plateVid" aria-hidden="true" tabindex="-1" muted playsinline preload="none"
+             data-scene="4" data-poster="pmedia/7bec5e353901.webp"></video>
+    </div>
+    <div class="grain"></div>
+    <div class="inner">
+      <div class="rail">
+        <p class="m a eyebrow">05 · Plate</p>
+        <p class="m b">Bending stiffness 38 N/mm · 3-point, 50 mm</p>
+      </div>
+      <div class="work mid">
+        <div class="stmt right">
+          <h2 class="h2">A sheet that<br>bends one way</h2>
+          <p class="p">Unidirectional tape laid at 0° and ±45°, cured to the angle of toe-off. It bends once per stride and straightens under the toe.</p>
+        </div>
+      </div>
+      <div class="base">
+        <p class="m">0.9 mm · full length</p>
+        <p class="m"><span class="ox">No shank</span> · no glue line</p>
+      </div>
+    </div>
+    <div class="dim"></div>
+  </section>
+
+  <!-- 06 · RELEASE — the one screen with a commercial job -->
+  <section class="sc" id="s5" data-t="Release" aria-label="06 · Release">
+    <div class="plate centre">
+      <video id="runvid" aria-hidden="true" tabindex="-1" muted loop playsinline preload="none"
+             data-scene="5" data-poster="pmedia/3e291de1bbf2.webp"
+             src="pmedia/2dd002bd1e72.mp4"></video>
+    </div>
+    <div class="grain"></div>
+    <div class="inner">
+      <div class="rail">
+        <p class="m a eyebrow">06 · Release</p>
+        <p class="m b">12 March · 09:00 CET</p>
+      </div>
+      <div class="work mid">
+        <div class="centrestack">
+          <h2 class="h1">Strata 01</h2>
+          <p class="price">€ 289</p>
+          <button class="buy" id="notifyBtn" type="button">Notify me</button>
+          <form class="capture" id="capture" hidden>
+            <label class="sr" for="email">Email address</label>
+            <input id="email" type="email" required placeholder="you@example.com" autocomplete="email">
+            <button class="buy" type="submit">Get the alert</button>
+          </form>
+          <p class="m fine" id="fine">One email, 24 hours before 12 March. Nothing else.</p>
+        </div>
+      </div>
+      <div class="base">
+        <p class="m">Race Division</p>
+        <p class="m">Sizes 38–47</p>
+        <p class="m">A fictional brand, made as a design study</p>
+      </div>
+    </div>
+    <div class="dim"></div>
+  </section>
+
+</div></main>
+<!-- tqc:end --><section class="tqc-end" aria-label="Torque Studio"><div class="tqc-in"><h2>Want this level of design every month?</h2><p>This is a concept we built from scratch. We do the same for real brands – on one monthly subscription.</p><a class="tqc-btn" href="/#contact" target="_top" data-torque-back onclick="try{window.top.location.href=this.href;return false}catch(e){}">Book a discovery call <span aria-hidden="true">→</span></a></div></section><!-- /tqc -->
+<!-- tqc:vars --><script>window.__tqcVars=['--top']</script><!-- /tqc -->
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* Release-screen loop. It is the sixth screen, so nothing about it is
+     fetched, decoded or animated until the scroll is nearly there; reduced
+     motion never starts it at all and keeps the poster. */
+  var runvid = document.getElementById('runvid');
+  var runLoaded = false, runRunning = false;
+
+  function runStart(){
+    if (reduce || !runvid) return;
+    if (!runLoaded){ runLoaded = true; try{ runvid.load(); }catch(e){} }
+    /* paint() calls this on every frame the screen is in reach, so only act
+       on the edges — play() per frame is pure churn */
+    if (runvid.paused){
+      var pr = runvid.play();
+      if (pr && pr.catch) pr.catch(function(){});   /* autoplay policy: poster stays */
+    }
+    if (!runRunning){ runRunning = true; requestAnimationFrame(runRamp); }
+  }
+  function runStop(){
+    if (!runvid || !runLoaded) return;
+    runRunning = false;
+    try{ runvid.pause(); }catch(e){}
+  }
+
+  /* One natural tempo in the file; the player carries the slow-motion beat.
+     Rate rides a cosine bump — real speed at both ends, slowest at the middle —
+     so the loop seam always lands at the same rate and never reads as a cut. */
+  var R_FAST = 1.0, R_SLOW = 0.45;
+  function runRamp(){
+    if (!runRunning) return;
+    requestAnimationFrame(runRamp);
+    var d = runvid.duration;
+    if (!d || !isFinite(d) || d <= 0) return;
+    var u = (runvid.currentTime % d) / d;
+    var bump = 0.5 * (1 - Math.cos(2 * Math.PI * u));
+    try{ runvid.playbackRate = R_FAST + (R_SLOW - R_FAST) * bump; }
+    catch(e){ runRunning = false; }
+  }
+
+  var stage = document.getElementById('stage');
+  var deck  = document.getElementById('deck');
+  var sc    = [].slice.call(stage.querySelectorAll('.sc'));
+  var N = sc.length;
+
+  /* ── broken renders should read as an empty plate, not as a browser glyph ── */
+  [].forEach.call(document.images, function(im){
+    im.addEventListener('error', function(){ im.style.opacity = '0'; }, {once:true});
+  });
+
+  /* ── the offer works with or without the engine ── */
+  var notifyBtn = document.getElementById('notifyBtn'),
+      capture   = document.getElementById('capture'),
+      fine      = document.getElementById('fine'),
+      email     = document.getElementById('email'),
+      ctaTop    = document.getElementById('ctaTop');
+  if(notifyBtn) notifyBtn.addEventListener('click', function(){
+    notifyBtn.hidden = true; capture.hidden = false; email.focus();
+  });
+  if(capture) capture.addEventListener('submit', function(e){
+    e.preventDefault();
+    capture.hidden = true;
+    fine.textContent = 'You are on the list. One email on 12 March.';
+    fine.focus && fine.setAttribute('tabindex','-1');
+    fine.focus && fine.focus();
+  });
+
+  /* scene 0 holds longer — that is where the shoe turns */
+  /* each scene: it holds (HD of its span), then hands over. Scenes with nothing moving inside (02, 06) hold only
+     briefly, so no wheel notch goes by without something changing; 01 (shoe turns), 03 (lateral run), 04 (bars)
+     and 05 (clip) keep the length their motion needs */
+  var SPAN = [2.4, 0.85, 1.9, 1.15, 1.3, 0.85];      // steps per scene
+  var HD = [0.62, 0.30, 0.62, 0.50, 0.62, 0.30], TAIL = 0.25;
+  var starts = [], total = 0;
+  SPAN.forEach(function(s){ starts.push(total); total += s; });
+  /* the point at which the last scene has fully arrived — the real end of the
+     story, and therefore what the progress bar is a fraction of */
+  var LAST = starts[N-1] + SPAN[N-1]*HD[N-1];
+
+  var hn = document.getElementById('hn'),
+      bar = document.getElementById('bar'),
+      hint = document.getElementById('hint');
+  var dims   = sc.map(function(s){ return s.querySelector('.dim'); });
+  var inners = sc.map(function(s){ return s.querySelector('.inner'); });
+
+  var MAXMM = 44;
+  var bands = [].slice.call(document.querySelectorAll('.col .stack'));
+  var vals  = [].slice.call(document.querySelectorAll('.col .v'));
+
+  function cl(v){ return v<0?0:v>1?1:v; }
+  function ease(x){ return 1-Math.pow(1-x,3); }
+  function setText(el, s){ if(el.textContent !== s) el.textContent = s; }
+
+  /* Reduced motion: a scroll-scrubbed flyaround has no honest "gentler"
+     version, so the page simply stays the six stacked sections it already is
+     without the engine. Same path a no-JS visitor gets. */
+  if(reduce){
+    /* the static page has no scroll position to release things against */
+    [].forEach.call(document.querySelectorAll('[data-src]'), function(el){
+      /* the static page really does stack its sections, so the browser's own
+         deferral works here where it cannot in the pinned deck */
+      el.loading = 'lazy';
+      el.src = el.dataset.src; el.removeAttribute('data-src');
+    });
+    [].forEach.call(document.querySelectorAll('[data-poster]'), function(el){
+      el.poster = el.dataset.poster; el.removeAttribute('data-poster');
+    });
+    return;
+  }
+
+  root.className = (root.className ? root.className + ' ' : '') + 'js';
+  sc.forEach(function(s,i){ s.style.zIndex = i+1; });
+
+  var vh = 0, cur = 0, painted = NaN, latSpan = 0;
+
+  function layout(){
+    /* The deck and the pinned stage are sized in pixels off one measured
+       viewport height rather than left to svh. A page embedded in a frame can
+       be handed a viewport whose small-viewport units resolve to nothing, and
+       an svh-sized deck then collapses to zero: the scroll it is supposed to
+       provide disappears and the whole run of scenes is stranded on the first
+       frame. Measuring once and writing px keeps the deck honest wherever the
+       page is opened, and the resize pass below re-measures when the viewport
+       really does change. */
+    var vv = (window.visualViewport && window.visualViewport.height) ||
+             window.innerHeight || document.documentElement.clientHeight || 0;
+    if (!(vv > 0)) vv = 800;
+    vh = vv;
+    stage.style.height = Math.round(vv) + 'px';
+    deck.style.height  = Math.round((total + TAIL) * vv) + 'px';
+    measureTrack();
+  }
+
+  /* ── lateral track for scene 03 ── */
+  var track = document.getElementById('track');
+  var cards = [].slice.call(track.children);
+  var latbar = document.getElementById('latbar');
+  function measureTrack(){
+    var w = Math.max(0, track.scrollWidth - track.clientWidth);
+    if(w !== latSpan){ latSpan = w; painted = NaN; }
+  }
+
+  /* ── hero scrub ────────────────────────────────────────────────
+     Seeking a video over its network URL is what made the header look
+     like five photographs: the browser clamps those seeks to the file's
+     sparse key frames. Fetched as a Blob it is fully seekable, so every
+     scroll position lands on its own frame. If that fetch is refused —
+     the Blob route needs CORS where a plain src does not — the element
+     falls back to the direct source: a coarser scrub, but a picture. */
+  /* One scrubber per clip. Each owns its own readiness, in-flight seek and
+     watchdog: a shared set of those let one stalled element freeze the other. */
+  function Scrubber(el, src){
+    var self = this;
+    this.el = el; this.ready = false;
+    var seeking = false, pending = null, guard = 0, started = false;
+
+    function markReady(){ self.ready = true; painted = NaN; }
+
+    /* Nothing is fetched on construction. A scrubbed clip is only pulled when
+       the scroll comes within reach of the scene that uses it, so a visitor who
+       never gets there never pays for it.
+
+       The clip is attached straight to the element rather than fetched into a
+       blob: the files sit next to this page, so the browser already has whole-
+       file access and seeks land on the exact frame. Going through fetch() would
+       double the memory and would simply fail when the page is opened from disk,
+       where fetch has no origin to work with. */
+    this.load = function(){
+      if (started) return;
+      started = true;
+      try{
+        el.preload = 'auto';
+        el.src = src;
+        el.addEventListener('loadedmetadata', function(){
+          try{ el.currentTime = 0; }catch(e){}
+          markReady();
+        }, {once:true});
+        el.addEventListener('error', function(){
+          console.warn('[strata] video unavailable:', el.id, el.error && el.error.message);
+        }, {once:true});
+        el.load();
+      }catch(e){ console.warn('[strata] video unavailable:', el.id, e); }
+    };
+
+    el.addEventListener('seeked', function(){
+      clearTimeout(guard);
+      seeking = false;
+      if(pending !== null){ var q = pending; pending = null; self.seek(q); }
+    });
+
+    this.seek = function(tt){
+      if(!self.ready) return;
+      if(seeking){ pending = tt; return; }
+      if(Math.abs(el.currentTime - tt) < 0.008) return;
+      seeking = true;
+      /* iOS coalesces seeks and can swallow the event; without this the clip
+         freezes on one frame for the rest of the session */
+      clearTimeout(guard);
+      guard = setTimeout(function(){
+        seeking = false;
+        if(pending !== null){ var q = pending; pending = null; self.seek(q); }
+      }, 500);
+      try{ el.currentTime = tt; }catch(e){ seeking = false; }
+    };
+
+    /* park the playhead on a progress fraction of the clip */
+    this.scrubTo = function(u){
+      var d = el.duration;
+      if(!self.ready || !isFinite(d) || d <= 0) return;
+      self.seek(cl(u) * (d - 0.05));
+    };
+  }
+
+  var hero = new Scrubber(document.getElementById('spin'),
+    'pmedia/dd51bd823b51.mp4');
+  var plate = new Scrubber(document.getElementById('plateVid'),
+    'pmedia/edc031bc9e2a.mp4');
+
+  /* The hero is the first thing on screen, so it loads now. Everything further
+     down the deck waits for the scroll to come within LEAD steps of it. */
+  hero.load();
+  var LEAD = 1.2;
+
+  /* Stills carry the page's weight — a single render is heavier than a clip —
+     and loading="lazy" cannot help here: the pinned deck stacks every screen
+     at inset 0, so the browser counts all of them as on-screen from the start.
+     Each one is therefore held behind data-src and released on approach. */
+  var deferred = [].slice.call(document.querySelectorAll('[data-src],[data-poster]'));
+  function releaseStills(t){
+    for (var i = deferred.length - 1; i >= 0; i--){
+      var el = deferred[i];
+      var scene = +el.dataset.scene;
+      if (t <= starts[scene] - LEAD) continue;
+      if (el.dataset.src){ el.src = el.dataset.src; el.removeAttribute('data-src'); }
+      else { el.poster = el.dataset.poster; el.removeAttribute('data-poster'); }
+      deferred.splice(i, 1);
+    }
+  }
+
+  /* ── hero title ── */
+  var floormask = document.getElementById('floormask');
+  var tDraw = document.getElementById('tDraw'),
+      tEdge = document.getElementById('tEdge'),
+      tGlass = document.getElementById('tGlass'),
+      glassplate = document.getElementById('glassplate'),
+      tClip = document.getElementById('tClip'),
+      titleSvg = document.querySelector('.titlesvg'),
+      texts = [tGlass, tEdge, tDraw, tClip];
+  var DASH = 3000;
+
+  /* the svg user space is pinned to CSS pixels, so the clip path and the
+     drawn letters are literally the same coordinates — nothing to keep in sync */
+  function layoutTitle(){
+    var host = titleSvg.parentNode.getBoundingClientRect();
+    var w = Math.min(window.innerWidth * 0.94, 1400);
+    var h = Math.max(120, window.innerHeight * 0.26);
+    var left = (host.width - w) / 2;
+    titleSvg.setAttribute('viewBox', '0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0));
+    titleSvg.style.width = w + 'px';
+    titleSvg.style.height = h + 'px';
+    titleSvg.style.left = left + 'px';
+    var fs = w * 0.158, y = h / 2 + fs * 0.36;
+    texts.forEach(function(t){
+      if(!t) return;
+      t.setAttribute('x', (w/2).toFixed(1));
+      t.setAttribute('y', y.toFixed(1));
+      t.style.fontSize = fs.toFixed(1) + 'px';
+      t.style.letterSpacing = (-fs * 0.016).toFixed(2) + 'px';
+    });
+    glassplate.style.left = left + 'px';
+    glassplate.style.top = ((host.height - h) / 2).toFixed(1) + 'px';
+    glassplate.style.width = w + 'px';
+    glassplate.style.height = h + 'px';
+    /* the dash length has to follow the type, not a constant: a fixed 3000
+       finished the draw in the first tenth of the hold and then sat still */
+    var adv = 0;
+    try{ adv = tDraw.getComputedTextLength(); }catch(e){}
+    DASH = Math.max(800, (adv || w * 0.8) * 2.35);
+    tDraw.style.strokeDasharray = DASH.toFixed(0);
+  }
+
+  if(document.fonts && document.fonts.ready)
+    document.fonts.ready.then(function(){ layoutTitle(); measureTrack(); painted = NaN; });
+  layoutTitle();
+
+  function paint(t){
+    /* t is in "steps"; find the active scene. The entry ramp of scene a is
+       driven by SPAN[a-1], so that is what its midpoint is measured against. */
+    var act = 0;
+    for(var a=0;a<N;a++){
+      var ramp = SPAN[a===0 ? 0 : a-1]*(1-HD[a===0 ? 0 : a-1]);
+      if(t >= starts[a] - ramp*0.5) act = a;
+    }
+
+    for(var i=0;i<N;i++){
+      var el = sc[i];
+      var s0 = starts[i];
+      var eIn  = i===0 ? 1 : cl((t - (s0 - SPAN[i-1]*(1-HD[i-1])) ) / (SPAN[i-1]*(1-HD[i-1])));
+      var eOut = i===N-1 ? 0 : cl((t - (s0 + SPAN[i]*HD[i])) / (SPAN[i]*(1-HD[i])));
+
+      /* eOut of scene i is identical to eIn of scene i+1, so a scene that has
+         finished leaving is fully covered by an opaque one — dropping it costs
+         nothing on screen and frees a viewport-sized compositor layer */
+      if(eIn<=0 || eOut>=1){ el.style.visibility='hidden'; continue; }
+      el.style.visibility='visible';
+
+      if(eIn<1){
+        var q = ease(eIn);
+        el.style.transform = 'translate3d(0,'+((1-q)*100)+'%,0)';
+        dims[i].style.opacity = 0;
+        inners[i].style.transform = 'translate3d(0,'+((1-q)*2)+'rem,0)';
+        inners[i].style.opacity = cl((q-0.18)/0.5);
+      } else if(eOut>0){
+        var r = ease(eOut);
+        el.style.transform = 'translate3d(0,'+(-r*14)+'%,0)';
+        dims[i].style.opacity = r*0.55;
+        inners[i].style.transform = 'none'; inners[i].style.opacity = 1;
+      } else {
+        el.style.transform = 'none';
+        dims[i].style.opacity = 0;
+        inners[i].style.transform = 'none'; inners[i].style.opacity = 1;
+      }
+    }
+
+    /* 01 — scroll drives the frame; nothing plays on its own */
+    var p0 = cl(t / (SPAN[0]*HD[0]));
+    hero.scrubTo(p0);
+    /* the model paints a lit floor under the shoe past ~70% of the clip; mask just that */
+    floormask.style.opacity = cl((p0 - 0.62) / 0.22).toFixed(3);
+    /* the title is written by the scroll and by nothing else: at rest the page
+       opens on bare product, and the stroke finishes across the hold rather
+       than in its first tenth */
+    var kDraw  = cl(p0 / 0.88);
+    var kGlass = cl((p0 - 0.34) / 0.34);
+    tDraw.style.strokeDashoffset = (DASH * (1 - ease(kDraw))).toFixed(0);
+    tEdge.style.opacity  = kGlass.toFixed(3);
+    tGlass.style.fillOpacity = (0.42 * kGlass).toFixed(3);
+    glassplate.style.opacity = kGlass.toFixed(3);
+
+    /* 03 — lateral run */
+    var p2 = cl((t - starts[2]) / (SPAN[2]*HD[2]));
+    var x = latSpan * ease(p2);
+    track.style.transform = 'translate3d('+(-x)+'px,0,0)';
+    latbar.style.width = (p2*100)+'%';
+
+    /* 04 — bars against the ruler */
+    var p3 = ease(cl((t - starts[3]) / (SPAN[3]*HD[3]) * 1.5));
+    bands.forEach(function(b){
+      var hi = +b.dataset.mm, lo = +(b.dataset.lo || 0);
+      b.style.bottom = ((lo/MAXMM)*100*p3).toFixed(3) + '%';
+      b.style.height = (((hi-lo)/MAXMM)*100*p3).toFixed(3) + '%';
+    });
+    var shown = [];
+    vals.forEach(function(v,k){
+      var hi = +v.dataset.mm, lo = +(v.dataset.lo || 0), val;
+      if(v.dataset.diff){
+        /* drop IS heel minus forefoot; rounding it separately makes the three
+           numbers on screen contradict each other for a fifth of the count-up */
+        val = (shown[0] || 0) - (shown[1] || 0);
+        v.style.bottom = (((lo + (hi-lo)/2)/MAXMM)*100*p3).toFixed(3) + '%';
+      }else{
+        val = Math.round(+v.dataset.n * p3);
+        shown[k] = val;
+        v.style.bottom = ((hi/MAXMM)*100*p3).toFixed(3) + '%';
+      }
+      setText(v.firstChild, String(val));
+    });
+
+    releaseStills(t);
+
+    /* 05 — the plate macro is a dolly, and the scroll is the dolly track */
+    if (t > starts[4] - LEAD) plate.load();
+    plate.scrubTo((t - starts[4]) / (SPAN[4]*HD[4]));
+
+    /* 06 — the release loop runs only while its screen is within reach */
+    if (t > starts[5] - LEAD) runStart(); else runStop();
+
+    setText(hn, String(act+1).padStart(2,'0'));
+    bar.style.width = cl(t/LAST)*100+'%';
+    hint.style.opacity = t<0.3 ? 0.62*(1-t/0.3) : 0;
+  }
+
+  var lastTs = 0;
+  function frame(ts){
+    /* rescheduled first: one throw anywhere in paint() used to kill the loop
+       and weld the deck to whatever was on screen */
+    requestAnimationFrame(frame);
+    try{
+      var dt = lastTs ? Math.min(64, ts - lastTs) : 16.67;
+      lastTs = ts;
+      var target = window.scrollY / vh;
+      /* frame-rate independent, so a 120 Hz screen does not feel twice as tight */
+      cur += (target-cur) * (1 - Math.pow(1-0.17, dt/16.67));
+      if(Math.abs(target-cur)<0.0005) cur = target;
+      if(cur !== painted){ paint(cur); painted = cur; }
+    }catch(e){
+      if(!frame.warned){ frame.warned = true; console.warn('[strata] paint:', e); }
+    }
+  }
+
+  var rzQueued = false;
+  function onResize(){
+    if(rzQueued) return;
+    rzQueued = true;
+    requestAnimationFrame(function(){
+      rzQueued = false;
+      layoutTitle(); layout(); paint(cur); painted = cur;
+    });
+  }
+  layout();
+  window.addEventListener('resize', onResize);
+  window.addEventListener('load', onResize);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  paint(0); painted = 0;
+  requestAnimationFrame(frame);
+
+  /* ── keyboard ── */
+  var stops = starts.slice();
+  stops.push(Math.min(LAST, total + TAIL - 1));
+  function goTo(v){ window.scrollTo({top: v*vh, behavior:'smooth'}); }
+  if(ctaTop) ctaTop.addEventListener('click', function(){ goTo(LAST); });
+
+  window.addEventListener('keydown', function(e){
+    if(e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    var el = e.target, tag = (el && el.tagName) || '';
+    if(/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag) || (el && el.isContentEditable)) return;
+    var d = 0;
+    if(e.key==='ArrowDown'||e.key==='PageDown') d = 1;
+    else if(e.key==='ArrowUp'||e.key==='PageUp') d = -1;
+    else if(e.key===' ') d = e.shiftKey ? -1 : 1;
+    if(!d) return;
+    var here = window.scrollY / vh, dest = null;
+    for(var i=0;i<stops.length;i++){
+      if(d>0){ if(stops[i] > here+0.05){ dest = stops[i]; break; } }
+      else if(stops[i] < here-0.05) dest = stops[i];
+    }
+    /* nothing further in that direction: let the browser scroll normally
+       instead of teleporting to the top of the page */
+    if(dest === null) return;
+    e.preventDefault();
+    goTo(dest);
+  });
+})();
+</script>
+
+<style id="embed-pane-fix">
+/* the product renders are square and sit on pure black; the card's own grey gradient
+   made that black read as a pasted-in rectangle. Match it, and give the render the
+   card's full height instead of padding it away. */
+.card{background:#000}
+.card .fig{background:#000;padding:0;overflow:hidden}
+/* fill the figure — the renders sit on empty black with generous margins, so covering
+   trims nothing but that emptiness and kills the letterbox edges */
+.card .fig img{height:100%;width:100%;object-fit:cover!important;object-position:50% 50%;opacity:1}
+
+/* Chrome does not clip an element's own backdrop-filter with that element's clip-path,
+   so the frosted title pane painted as a full rectangle. An ANCESTOR clip always clips
+   what its descendants paint, backdrop-filter included — so the clip moves to a wrapper. */
+.paneclip{position:absolute;left:0;top:0;pointer-events:none;z-index:1;
+  -webkit-clip-path:url(#titleClip);clip-path:url(#titleClip)}
+.paneclip > .pane{left:0!important;top:0!important;width:100%!important;height:100%!important;
+  -webkit-clip-path:none!important;clip-path:none!important}
+</style>
+<script>
+(function(){
+  var p=document.getElementById('glassplate');
+  if(!p||!p.parentNode||p.parentNode.className==='paneclip') return;
+  var w=document.createElement('div');
+  w.className='paneclip';
+  p.parentNode.insertBefore(w,p);
+  w.appendChild(p);
+  /* the site keeps writing the pane's box in layoutTitle(); mirror it onto the wrapper */
+  function sync(){
+    w.style.left=p.style.left; w.style.top=p.style.top;
+    w.style.width=p.style.width; w.style.height=p.style.height;
+  }
+  try{ new MutationObserver(sync).observe(p,{attributes:true,attributeFilter:['style']}); }catch(e){}
+  addEventListener('resize',function(){ setTimeout(sync,0); });
+  sync(); setTimeout(sync,80); setTimeout(sync,500);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sync);
+})();
+</script>
+<!-- torque-back -->
+<script>(function(){ if(window.top!==window) return;
+ var b=document.createElement('a'); b.href='/#running-shoes'; b.textContent='\u2190 Back'; b.setAttribute('aria-label','Back to Torque Studio'); b.setAttribute('data-torque-back','');
+ b.style.cssText='position:fixed;right:14px;bottom:calc(58px + env(safe-area-inset-bottom));z-index:2147483647;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;padding:0 18px;border-radius:100px;background:rgba(14,10,7,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);color:#fff;font:500 14px/1 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;letter-spacing:.01em;text-decoration:none;box-shadow:0 10px 30px -10px rgba(0,0,0,.7);-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.16,.84,.3,1),opacity .25s ease;will-change:transform';
+ b.addEventListener('click',function(e){ var r=document.referrer; if(r && r.indexOf(location.origin)===0 && history.length>1){ e.preventDefault(); history.back(); } });
+ (document.body||document.documentElement).appendChild(b);
+ /* out of the way while reading (scrolling down), back as soon as you scroll up, and always at the very top and the end */
+ var last=scrollY, shown=true, raf=0;
+ function show(v){ if(v===shown) return; shown=v; b.style.transform=v?'':'translateY(calc(100% + 90px))'; b.style.opacity=v?'':'0'; b.style.pointerEvents=v?'':'none'; }
+ function upd(){ raf=0; var y=scrollY, d=y-last, end=document.documentElement.scrollHeight-innerHeight-y;
+   if(y<120||end<240) show(true); else if(d>6) show(false); else if(d<-6) show(true);
+   if(Math.abs(d)>6) last=y; }
+ addEventListener('scroll',function(){ if(!raf) raf=requestAnimationFrame(upd); },{passive:true}); })();</script>
+<!-- /torque-back -->
+<!-- tqc:js --><script id="tqc-js">(function(){
+  if(window.top!==window.self) return;            /* inside the Torque overlay the overlay has its own bar */
+  function go(){
+    if(document.querySelector('.tqc-bar')) return;
+    var b=document.createElement('div'); b.className='tqc-bar'; b.setAttribute('role','note');
+    var old=document.querySelector('a[data-torque-back]:not(.tqc-btn)'), back=old?old.getAttribute('href'):'/';
+    b.innerHTML='<p><b>Concept by Torque Studio</b> – a fictional brand created to show our work.</p><a href="'+back+'" data-torque-back>← Back to Torque</a>';
+    document.body.appendChild(b);
+    function drop(){ document.querySelectorAll('a[data-torque-back]').forEach(function(a){ if(!b.contains(a)&&!a.classList.contains('tqc-btn')) a.remove(); }); }
+    drop(); setTimeout(drop,600);
+    function shift(){
+      var H=b.offsetHeight; document.documentElement.style.setProperty('--tqc-h',H+'px');
+      var all=document.body.querySelectorAll('*');
+      for(var i=0;i<all.length;i++){ var e=all[i]; if(e===b||b.contains(e)||e.__tqc) continue;
+        var cs=getComputedStyle(e); if(cs.position!=='fixed'&&cs.position!=='sticky') continue;
+        if(cs.top==='auto') continue; var r=e.getBoundingClientRect();
+        if(r.height>240||r.height<8||r.width<innerWidth*.4||r.top>70) continue;
+        e.__tqc=1; e.style.setProperty('top',(parseFloat(cs.top)||0)+H+'px','important'); }
+      (window.__tqcVars||[]).forEach(function(v){ var r=document.documentElement, base=r.__tqcV&&r.__tqcV[v];
+        if(!base){ r.__tqcV=r.__tqcV||{}; base=r.__tqcV[v]=getComputedStyle(r).getPropertyValue(v).trim(); }
+        if(base) r.style.setProperty(v,'calc('+base+' + '+H+'px)'); });
+    }
+    shift(); setTimeout(shift,900); setTimeout(shift,2500);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();</script><!-- /tqc -->
+</body>
+</html>
